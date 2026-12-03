@@ -1,0 +1,18 @@
+/// Disconnected slicer table. Controls whether the large 1 January Year start journal entries are included. Default is Exclude.
+table Switch_YearStart
+	lineageTag: 42247700-d058-4ca3-845e-98bd1748fa7d
+
+	column Option
+		lineageTag: d45a4927-e3bd-4185-ade5-5ed5969ff519
+		isNameInferred
+		sourceColumn: [Option]
+
+	column Sort
+		lineageTag: 3fb34e2b-b36d-4563-b0bf-4598fc81c36c
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition Switch_YearStart = calculated
+		mode: import
+		source = DATATABLE ( "Option", STRING, "Sort", INTEGER, { { "Exclude", 1 }, { "Include", 2 } } )
+

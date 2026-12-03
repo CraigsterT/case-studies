@@ -1,0 +1,27 @@
+/// Disconnected slicer table. Month = only the month selected in the date slicers; YTD = from the start of the selected fiscal year to the end of the selected month. Same as the main model.
+table Switch_Period
+	lineageTag: 9cf6c18e-4999-4e5d-8f4e-4a206ca1b7d1
+
+	column Period
+		lineageTag: 23c1e2a1-e6d0-4d72-8672-9567c2ebc9c7
+		isNameInferred
+		sourceColumn: [Period]
+		sortByColumn: PeriodID
+
+	column PeriodRef
+		isHidden
+		lineageTag: 97c8a21c-3954-4a7f-b89c-0d6956a69054
+		isNameInferred
+		sourceColumn: [PeriodRef]
+
+	column PeriodID
+		isHidden
+		lineageTag: 817add0d-74f0-484e-b789-43622bbb4a4a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PeriodID]
+
+	partition Switch_Period = calculated
+		mode: import
+		source = DATATABLE ( "Period", STRING, "PeriodRef", STRING, "PeriodID", INTEGER, { { "Month", "month", 1 }, { "YTD", "ytd", 2 } } )
+

@@ -1,0 +1,295 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "sankey_deneb",
+  "position": {
+    "x": 70,
+    "y": 94.285714285714292,
+    "z": 0,
+    "height": 985.71428571428578,
+    "width": 1825,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sankey_Flows"
+                    }
+                  },
+                  "Property": "Source"
+                }
+              },
+              "queryRef": "Sankey_Flows.Source",
+              "nativeQueryRef": "Source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sankey_Flows"
+                    }
+                  },
+                  "Property": "Target"
+                }
+              },
+              "queryRef": "Sankey_Flows.Target",
+              "nativeQueryRef": "Target"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sankey_Flows"
+                    }
+                  },
+                  "Property": "SourceLevel"
+                }
+              },
+              "queryRef": "Sankey_Flows.SourceLevel",
+              "nativeQueryRef": "SourceLevel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sankey_Flows"
+                    }
+                  },
+                  "Property": "TargetLevel"
+                }
+              },
+              "queryRef": "Sankey_Flows.TargetLevel",
+              "nativeQueryRef": "TargetLevel"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sankey_Actual"
+                }
+              },
+              "queryRef": "_Measures.Sankey_Actual",
+              "nativeQueryRef": "Sankey_Actual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sankey_Budget"
+                }
+              },
+              "queryRef": "_Measures.Sankey_Budget",
+              "nativeQueryRef": "Sankey_Budget"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sankey_Variance"
+                }
+              },
+              "queryRef": "_Measures.Sankey_Variance",
+              "nativeQueryRef": "Sankey_Variance"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v6.json\",\"description\":\"Income statement Sankey, actual with budget comparison. Data: Sankey_Flows (one row per link) with Sankey_Actual, Sankey_Budget, Sankey_Variance.\",\"width\":{\"signal\":\"pbiContainerWidth - 16\"},\"height\":{\"signal\":\"pbiContainerHeight - 16\"},\"padding\":8,\"autosize\":\"none\",\"background\":\"transparent\",\"signals\":[{\"name\":\"nodeW\",\"value\":14},{\"name\":\"gap\",\"value\":10},{\"name\":\"topPad\",\"value\":30},{\"name\":\"leftPad\",\"value\":160},{\"name\":\"rightPad\",\"value\":150},{\"name\":\"lh\",\"value\":44},{\"name\":\"colStep\",\"update\":\"(width - leftPad - rightPad - nodeW) / 6\"},{\"name\":\"plotH\",\"update\":\"height - topPad\"},{\"name\":\"k\",\"update\":\"length(data(''kData'')) ? data(''kData'')[0].k : 1\"},{\"name\":\"green\",\"value\":\"#5BD667\"},{\"name\":\"red\",\"value\":\"#FF6B76\"},{\"name\":\"grey\",\"value\":\"#9A9A9A\"},{\"name\":\"textMain\",\"value\":\"#F0F0F0\"},{\"name\":\"textSub\",\"value\":\"#B8B8B8\"},{\"name\":\"bg\",\"value\":\"#292929\"},{\"name\":\"hover\",\"value\":null,\"on\":[{\"events\":\"@node:mouseover, @label:mouseover\",\"update\":\"datum\"},{\"events\":\"@link:mouseover\",\"update\":\"datum.sl === 0 ? datum.sN : datum.tN\"},{\"events\":\"@node:mouseout, @label:mouseout, @link:mouseout\",\"update\":\"null\"}]},{\"name\":\"H\",\"update\":\"hover ? hover.key : null\"},{\"name\":\"hAnc\",\"update\":\"hover ? hover.anc : ''''\"},{\"name\":\"hParent\",\"update\":\"hover ? hover.parent : ''''\"},{\"name\":\"hChild\",\"update\":\"hover ? hover.child : ''''\"}],\"data\":[{\"name\":\"dataset\"},{\"name\":\"links0\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"isValid(datum[''Source'']) && isValid(datum[''Target'']) && isValid(datum[''Sankey_Actual'']) && datum[''Sankey_Actual''] > 0\"},{\"type\":\"formula\",\"as\":\"src\",\"expr\":\"datum[''Source'']\"},{\"type\":\"formula\",\"as\":\"tgt\",\"expr\":\"datum[''Target'']\"},{\"type\":\"formula\",\"as\":\"sl\",\"expr\":\"toNumber(datum[''SourceLevel''])\"},{\"type\":\"formula\",\"as\":\"tl\",\"expr\":\"toNumber(datum[''TargetLevel''])\"},{\"type\":\"formula\",\"as\":\"a\",\"expr\":\"datum[''Sankey_Actual'']\"},{\"type\":\"formula\",\"as\":\"b\",\"expr\":\"isValid(datum[''Sankey_Budget'']) ? datum[''Sankey_Budget''] : null\"},{\"type\":\"formula\",\"as\":\"n1\",\"expr\":\"datum.src + ''§'' + datum.sl\"},{\"type\":\"formula\",\"as\":\"n2\",\"expr\":\"datum.tgt + ''§'' + datum.tl\"}]},{\"name\":\"outAgg\",\"source\":\"links0\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"src\"],\"fields\":[\"a\",\"b\",\"b\",\"a\",\"tgt\"],\"ops\":[\"sum\",\"sum\",\"valid\",\"count\",\"values\"],\"as\":[\"outA\",\"outB\",\"outBN\",\"outN\",\"outVals\"]},{\"type\":\"formula\",\"as\":\"child\",\"expr\":\"datum.outN === 1 ? datum.outVals[0].tgt : ''''\"}]},{\"name\":\"inAgg\",\"source\":\"links0\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"tgt\"],\"fields\":[\"a\",\"b\",\"b\",\"a\",\"src\"],\"ops\":[\"sum\",\"sum\",\"valid\",\"count\",\"values\"],\"as\":[\"inA\",\"inB\",\"inBN\",\"inN\",\"inVals\"]},{\"type\":\"formula\",\"as\":\"parent\",\"expr\":\"datum.inN === 1 ? datum.inVals[0].src : ''''\"}]},{\"name\":\"nodes\",\"source\":\"links0\",\"transform\":[{\"type\":\"fold\",\"fields\":[\"n1\",\"n2\"]},{\"type\":\"aggregate\",\"groupby\":[\"value\"]},{\"type\":\"formula\",\"as\":\"key\",\"expr\":\"split(datum.value, ''§'')[0]\"},{\"type\":\"formula\",\"as\":\"level\",\"expr\":\"toNumber(split(datum.value, ''§'')[1])\"},{\"type\":\"lookup\",\"from\":\"outAgg\",\"key\":\"src\",\"fields\":[\"key\"],\"values\":[\"outA\",\"outB\",\"outBN\",\"outN\",\"child\"],\"default\":0},{\"type\":\"lookup\",\"from\":\"inAgg\",\"key\":\"tgt\",\"fields\":[\"key\"],\"values\":[\"inA\",\"inB\",\"inBN\",\"inN\",\"parent\"],\"default\":0},{\"type\":\"formula\",\"as\":\"parent\",\"expr\":\"datum.parent === 0 ? '''' : datum.parent\"},{\"type\":\"formula\",\"as\":\"child\",\"expr\":\"datum.child === 0 ? '''' : datum.child\"},{\"type\":\"formula\",\"as\":\"v\",\"expr\":\"max(datum.inA, datum.outA)\"},{\"type\":\"formula\",\"as\":\"tA\",\"expr\":\"datum.inN === 1 ? datum.inA : (datum.outN > 0 ? datum.outA : datum.inA)\"},{\"type\":\"formula\",\"as\":\"tB\",\"expr\":\"datum.inN === 1 ? (datum.inBN === 1 ? datum.inB : null) : (datum.outN > 0 && datum.outBN === datum.outN ? datum.outB : null)\"},{\"type\":\"formula\",\"as\":\"tV\",\"expr\":\"datum.tB === null ? null : datum.tA - datum.tB\"},{\"type\":\"formula\",\"as\":\"tP\",\"expr\":\"datum.tB === null || datum.tB === 0 ? null : datum.tV / datum.tB\"},{\"type\":\"formula\",\"as\":\"stub\",\"expr\":\"datum.inA > 0 && datum.outA > 0 && abs(datum.inA - datum.outA) >= 1 ? abs(datum.inA - datum.outA) : 0\"},{\"type\":\"formula\",\"as\":\"stubSide\",\"expr\":\"datum.inA < datum.outA ? ''in'' : ''out''\"},{\"type\":\"formula\",\"as\":\"isGreen\",\"expr\":\"datum.level === 0 || indexof([''Revenue'', ''Gross Profits'', ''EBITDA'', ''Profit Before Interest and Tax'', ''Profit Before Tax'', ''Profit After Tax''], datum.key) >= 0\"},{\"type\":\"formula\",\"as\":\"label\",\"expr\":\"replace(datum.key, regexp(''\\\\u200B'', ''g''), '''')\"}]},{\"name\":\"nodesA\",\"source\":\"nodes\",\"transform\":[{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"parent\"],\"values\":[\"parent\"],\"as\":[\"p2\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"p2\"],\"values\":[\"parent\"],\"as\":[\"p3\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"p3\"],\"values\":[\"parent\"],\"as\":[\"p4\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"p4\"],\"values\":[\"parent\"],\"as\":[\"p5\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"p5\"],\"values\":[\"parent\"],\"as\":[\"p6\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"p6\"],\"values\":[\"parent\"],\"as\":[\"p7\"],\"default\":\"\"},{\"type\":\"lookup\",\"from\":\"nodes\",\"key\":\"key\",\"fields\":[\"parent\"],\"values\":[\"isGreen\"],\"as\":[\"pGreen\"],\"default\":true},{\"type\":\"formula\",\"as\":\"pg\",\"expr\":\"datum.pGreen ? 1 : 0\"},{\"type\":\"formula\",\"as\":\"g\",\"expr\":\"datum.isGreen ? 1 : 0\"},{\"type\":\"formula\",\"as\":\"anc\",\"expr\":\"''|'' + join([datum.parent, datum.p2, datum.p3, datum.p4, datum.p5, datum.p6, datum.p7], ''|'') + ''|''\"}]},{\"name\":\"cols\",\"source\":\"nodes\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"level\"],\"fields\":[\"v\",\"v\"],\"ops\":[\"sum\",\"count\"],\"as\":[\"colSum\",\"colN\"]},{\"type\":\"formula\",\"as\":\"kc\",\"expr\":\"(plotH - (datum.colN - 1) * gap) / datum.colSum\"}]},{\"name\":\"kData\",\"source\":\"cols\",\"transform\":[{\"type\":\"aggregate\",\"fields\":[\"kc\"],\"ops\":[\"min\"],\"as\":[\"k\"]}]},{\"name\":\"nodesPos\",\"source\":\"nodesA\",\"transform\":[{\"type\":\"stack\",\"groupby\":[\"level\"],\"field\":\"v\",\"sort\":{\"field\":[\"pg\",\"g\",\"v\",\"key\"],\"order\":[\"descending\",\"descending\",\"descending\",\"ascending\"]},\"as\":[\"s0\",\"s1\"]},{\"type\":\"window\",\"groupby\":[\"level\"],\"sort\":{\"field\":[\"pg\",\"g\",\"v\",\"key\"],\"order\":[\"descending\",\"descending\",\"descending\",\"ascending\"]},\"ops\":[\"row_number\"],\"as\":[\"rank\"]},{\"type\":\"lookup\",\"from\":\"cols\",\"key\":\"level\",\"fields\":[\"level\"],\"values\":[\"colSum\",\"colN\"]},{\"type\":\"formula\",\"as\":\"off\",\"expr\":\"topPad\"},{\"type\":\"formula\",\"as\":\"y0\",\"expr\":\"datum.off + datum.s0 * k + (datum.rank - 1) * gap\"},{\"type\":\"formula\",\"as\":\"y1\",\"expr\":\"datum.y0 + datum.v * k\"},{\"type\":\"formula\",\"as\":\"yc\",\"expr\":\"(datum.y0 + datum.y1) / 2\"},{\"type\":\"formula\",\"as\":\"x0\",\"expr\":\"leftPad + datum.level * colStep\"},{\"type\":\"formula\",\"as\":\"x1\",\"expr\":\"datum.x0 + nodeW\"},{\"type\":\"formula\",\"as\":\"short\",\"expr\":\"datum.stubSide === ''in'' ? datum.inA : datum.outA\"},{\"type\":\"formula\",\"as\":\"fmtVal\",\"expr\":\"datum.tA >= 1e6 ? format(datum.tA / 1e6, ''.1f'') + ''m'' : datum.tA >= 1e4 ? format(datum.tA / 1e3, ''.0f'') + ''k'' : datum.tA >= 1e3 ? format(datum.tA / 1e3, ''.1f'') + ''k'' : format(datum.tA, '',.0f'')\"},{\"type\":\"formula\",\"as\":\"fmtVar\",\"expr\":\"datum.tP === null ? '''' : (datum.tP >= 0 ? ''▲ '' : ''▼ '') + format(datum.tP, ''+.1%'') + '' vs budget''\"},{\"type\":\"formula\",\"as\":\"labW\",\"expr\":\"8 + max(length(datum.label) * 7.0, length(datum.fmtVal) * 6.6, length(datum.fmtVar) * 6.0)\"},{\"type\":\"formula\",\"as\":\"lx\",\"expr\":\"datum.level === 0 ? datum.x0 - 8 : datum.x1 + 8\"},{\"type\":\"formula\",\"as\":\"d1\",\"expr\":\"datum.yc - lh / 2 - (datum.rank - 1) * lh\"},{\"type\":\"window\",\"groupby\":[\"level\"],\"sort\":{\"field\":\"rank\",\"order\":\"ascending\"},\"frame\":[null,0],\"ops\":[\"max\"],\"fields\":[\"d1\"],\"as\":[\"m1\"]},{\"type\":\"formula\",\"as\":\"ya\",\"expr\":\"min(datum.m1 + (datum.rank - 1) * lh, height - (datum.colN - datum.rank + 1) * lh)\"},{\"type\":\"formula\",\"as\":\"d2\",\"expr\":\"datum.ya - (datum.rank - 1) * lh\"},{\"type\":\"window\",\"groupby\":[\"level\"],\"sort\":{\"field\":\"rank\",\"order\":\"descending\"},\"frame\":[null,0],\"ops\":[\"min\"],\"fields\":[\"d2\"],\"as\":[\"m2\"]},{\"type\":\"formula\",\"as\":\"ly\",\"expr\":\"max(datum.m2 + (datum.rank - 1) * lh, topPad + (datum.rank - 1) * lh)\"},{\"type\":\"formula\",\"as\":\"tipActual\",\"expr\":\"format(datum.tA, '',.0f'')\"},{\"type\":\"formula\",\"as\":\"tipBudget\",\"expr\":\"datum.tB === null ? ''(no budget)'' : format(datum.tB, '',.0f'')\"},{\"type\":\"formula\",\"as\":\"tipVar\",\"expr\":\"datum.tV === null ? '''' : format(datum.tV, '',.0f'')\"},{\"type\":\"formula\",\"as\":\"tipPct\",\"expr\":\"datum.tP === null ? '''' : format(datum.tP, ''+.1%'')\"}]},{\"name\":\"linksPos\",\"source\":\"links0\",\"transform\":[{\"type\":\"lookup\",\"from\":\"nodesPos\",\"key\":\"key\",\"fields\":[\"src\",\"tgt\"],\"as\":[\"sN\",\"tN\"]},{\"type\":\"formula\",\"as\":\"tyc\",\"expr\":\"datum.tN.yc\"},{\"type\":\"formula\",\"as\":\"syc\",\"expr\":\"datum.sN.yc\"},{\"type\":\"stack\",\"groupby\":[\"src\"],\"field\":\"a\",\"sort\":{\"field\":\"tyc\",\"order\":\"ascending\"},\"as\":[\"os0\",\"os1\"]},{\"type\":\"stack\",\"groupby\":[\"tgt\"],\"field\":\"a\",\"sort\":{\"field\":\"syc\",\"order\":\"ascending\"},\"as\":[\"ot0\",\"ot1\"]},{\"type\":\"formula\",\"as\":\"sx\",\"expr\":\"datum.sN.x1\"},{\"type\":\"formula\",\"as\":\"tx\",\"expr\":\"datum.tN.x0\"},{\"type\":\"formula\",\"as\":\"ys0\",\"expr\":\"datum.sN.y0 + datum.os0 * k\"},{\"type\":\"formula\",\"as\":\"ys1\",\"expr\":\"datum.sN.y0 + datum.os1 * k\"},{\"type\":\"formula\",\"as\":\"yt0\",\"expr\":\"datum.tN.y0 + datum.ot0 * k\"},{\"type\":\"formula\",\"as\":\"yt1\",\"expr\":\"datum.tN.y0 + datum.ot1 * k\"},{\"type\":\"formula\",\"as\":\"mx\",\"expr\":\"(datum.sx + datum.tx) / 2\"},{\"type\":\"formula\",\"as\":\"path\",\"expr\":\"''M'' + datum.sx + '','' + datum.ys0 + ''C'' + datum.mx + '','' + datum.ys0 + '' '' + datum.mx + '','' + datum.yt0 + '' '' + datum.tx + '','' + datum.yt0 + ''L'' + datum.tx + '','' + datum.yt1 + ''C'' + datum.mx + '','' + datum.yt1 + '' '' + datum.mx + '','' + datum.ys1 + '' '' + datum.sx + '','' + datum.ys1 + ''Z''\"},{\"type\":\"formula\",\"as\":\"col\",\"expr\":\"datum.tN.isGreen ? green : red\"},{\"type\":\"formula\",\"as\":\"tipVar\",\"expr\":\"isValid(datum[''Sankey_Variance'']) ? format(datum[''Sankey_Variance''], '',.0f'') : ''''\"},{\"type\":\"formula\",\"as\":\"tipPct\",\"expr\":\"isValid(datum[''Sankey_Variance'']) && isValid(datum[''Sankey_Budget'']) && datum[''Sankey_Budget''] !== 0 ? format(datum[''Sankey_Variance''] / datum[''Sankey_Budget''], ''+.1%'') : ''''\"}]},{\"name\":\"stubs\",\"source\":\"nodesPos\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.stub > 0\"},{\"type\":\"formula\",\"as\":\"sy0\",\"expr\":\"datum.y0 + datum.short * k\"},{\"type\":\"formula\",\"as\":\"sh\",\"expr\":\"max(datum.stub * k, 4)\"},{\"type\":\"formula\",\"as\":\"sxA\",\"expr\":\"datum.stubSide === ''out'' ? datum.x1 : datum.x0 - 30\"},{\"type\":\"formula\",\"as\":\"sxB\",\"expr\":\"datum.stubSide === ''out'' ? datum.x1 + 30 : datum.x0\"}]}],\"marks\":[{\"type\":\"text\",\"name\":\"caption\",\"encode\":{\"enter\":{\"x\":{\"value\":0},\"y\":{\"value\":4},\"baseline\":{\"value\":\"top\"},\"font\":{\"value\":\"Segoe UI\"},\"fontSize\":{\"value\":12},\"fill\":{\"signal\":\"textSub\"},\"text\":{\"value\":\"Band width = actual. Labels: actual and variance vs budget. Grey stub = negative lines left out of the flow. Hover to trace a path.\"}}}},{\"type\":\"path\",\"name\":\"link\",\"from\":{\"data\":\"linksPos\"},\"encode\":{\"enter\":{\"path\":{\"field\":\"path\"},\"fill\":{\"field\":\"col\"},\"stroke\":{\"field\":\"col\"},\"strokeWidth\":{\"value\":0.5},\"cursor\":{\"value\":\"pointer\"}},\"update\":{\"path\":{\"field\":\"path\"},\"fillOpacity\":{\"signal\":\"!H || datum.src === H || datum.tgt === H || ((datum.src === H || indexof(hAnc, ''|'' + datum.src + ''|'') >= 0 || indexof(datum.sN.anc, ''|'' + H + ''|'') >= 0) && (datum.tgt === H || indexof(hAnc, ''|'' + datum.tgt + ''|'') >= 0 || indexof(datum.tN.anc, ''|'' + H + ''|'') >= 0)) ? 0.35 : 0.06\"},\"strokeOpacity\":{\"signal\":\"!H || datum.src === H || datum.tgt === H || ((datum.src === H || indexof(hAnc, ''|'' + datum.src + ''|'') >= 0 || indexof(datum.sN.anc, ''|'' + H + ''|'') >= 0) && (datum.tgt === H || indexof(hAnc, ''|'' + datum.tgt + ''|'') >= 0 || indexof(datum.tN.anc, ''|'' + H + ''|'') >= 0)) ? 0.5 : 0.08\"},\"tooltip\":{\"signal\":\"{''Flow'': replace(datum.src, regexp(''\\\\u200B'', ''g''), '''') + '' > '' + replace(datum.tgt, regexp(''\\\\u200B'', ''g''), ''''), ''Actual'': format(datum.a, '',.0f''), ''Budget'': isValid(datum[''Sankey_Budget'']) ? format(datum[''Sankey_Budget''], '',.0f'') : ''(no budget)'', ''Variance'': datum.tipVar, ''Variance %'': datum.tipPct}\"}}}},{\"type\":\"rect\",\"name\":\"stub\",\"from\":{\"data\":\"stubs\"},\"encode\":{\"enter\":{\"x\":{\"field\":\"sxA\"},\"x2\":{\"field\":\"sxB\"},\"y\":{\"field\":\"sy0\"},\"height\":{\"field\":\"sh\"},\"fill\":{\"signal\":\"grey\"},\"fillOpacity\":{\"value\":0.45},\"stroke\":{\"signal\":\"grey\"},\"strokeDash\":{\"value\":[2,2]},\"strokeWidth\":{\"value\":1}},\"update\":{\"tooltip\":{\"signal\":\"{''Node'': datum.label, ''Unallocated'': format(datum.stub, '',.0f''), ''Why'': (datum.stubSide === ''out'' ? ''Inflows exceed outflows'' : ''Outflows exceed inflows'') + '': negative lines are left out of the flow (a Sankey cannot draw them), so the drawn lines add up to more than the group total.''}\"}}}},{\"type\":\"rect\",\"name\":\"node\",\"from\":{\"data\":\"nodesPos\"},\"encode\":{\"enter\":{\"fill\":{\"signal\":\"datum.isGreen ? green : red\"},\"cursor\":{\"value\":\"pointer\"}},\"update\":{\"x\":{\"field\":\"x0\"},\"x2\":{\"field\":\"x1\"},\"y\":{\"field\":\"y0\"},\"y2\":{\"signal\":\"max(datum.y1, datum.y0 + 1)\"},\"fillOpacity\":{\"signal\":\"!H || datum.key === H || indexof(hAnc, ''|'' + datum.key + ''|'') >= 0 || indexof(datum.anc, ''|'' + H + ''|'') >= 0 || datum.key === hParent || datum.key === hChild || datum.child === H ? 1 : 0.25\"},\"tooltip\":{\"signal\":\"{''Node'': datum.label, ''Actual'': datum.tipActual, ''Budget'': datum.tipBudget, ''Variance'': datum.tipVar, ''Variance %'': datum.tipPct}\"}}}},{\"type\":\"rule\",\"name\":\"leader\",\"from\":{\"data\":\"nodesPos\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.level === 0 ? datum.x0 - 1 : datum.x1 + 1\"},\"x2\":{\"signal\":\"datum.level === 0 ? datum.x0 - 7 : datum.x1 + 7\"},\"y\":{\"field\":\"yc\"},\"y2\":{\"signal\":\"datum.ly + 9\"},\"stroke\":{\"signal\":\"textSub\"},\"strokeWidth\":{\"value\":1},\"strokeOpacity\":{\"signal\":\"abs(datum.ly + 9 - datum.yc) > 4 ? 0.6 : 0\"}}}},{\"type\":\"rect\",\"name\":\"labelBg\",\"from\":{\"data\":\"nodesPos\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.level === 0 ? datum.lx - datum.labW + 4 : datum.lx - 4\"},\"width\":{\"field\":\"labW\"},\"y\":{\"signal\":\"datum.ly - 1\"},\"height\":{\"signal\":\"datum.fmtVar === '''' ? 31 : 44\"},\"fill\":{\"signal\":\"bg\"},\"fillOpacity\":{\"signal\":\"!H || datum.key === H || indexof(hAnc, ''|'' + datum.key + ''|'') >= 0 || indexof(datum.anc, ''|'' + H + ''|'') >= 0 || datum.key === hParent || datum.key === hChild || datum.child === H ? 0.8 : 0.5\"},\"cornerRadius\":{\"value\":3}}}},{\"type\":\"text\",\"name\":\"label\",\"from\":{\"data\":\"nodesPos\"},\"encode\":{\"enter\":{\"font\":{\"value\":\"Segoe UI\"},\"baseline\":{\"value\":\"top\"},\"lineHeight\":{\"value\":14}},\"update\":{\"x\":{\"field\":\"lx\"},\"y\":{\"field\":\"ly\"},\"align\":{\"signal\":\"datum.level === 0 ? ''right'' : ''left''\"},\"text\":{\"signal\":\"datum.fmtVar === '''' ? [datum.label, datum.fmtVal] : [datum.label, datum.fmtVal, datum.fmtVar]\"},\"fontSize\":{\"value\":12},\"fill\":{\"signal\":\"textMain\"},\"fillOpacity\":{\"signal\":\"!H || datum.key === H || indexof(hAnc, ''|'' + datum.key + ''|'') >= 0 || indexof(datum.anc, ''|'' + H + ''|'') >= 0 || datum.key === hParent || datum.key === hChild || datum.child === H ? 1 : 0.3\"},\"tooltip\":{\"signal\":\"{''Node'': datum.label, ''Actual'': datum.tipActual, ''Budget'': datum.tipBudget, ''Variance'': datum.tipVar, ''Variance %'': datum.tipPct}\"}}}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "954D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1791D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "editor": [
+        {
+          "properties": {
+            "theme": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dark'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sankey of the income statement: revenue lines flow into revenue, then into cost of goods sold and gross profit, down to profit after tax. Band width is actual; labels show actual and variance against budget.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

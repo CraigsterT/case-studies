@@ -1,0 +1,38 @@
+/// Many-to-many bridge: which accounts feed which report line. Built from the LOW/HIGH ranges in sage_category, at group level and at detail level.
+table BridgeAccounts
+	lineageTag: e890e425-8a43-408b-b2bb-337697305e05
+
+	column LineID
+		lineageTag: 78ea239d-3d12-424e-8f79-a66ef9441c0a
+		isNameInferred
+		sourceColumn: [LineID]
+
+	column AccountID
+		lineageTag: a2d69a38-cabd-4c3d-b246-f099a54c0b45
+		isNameInferred
+		sourceColumn: [AccountID]
+
+	partition BridgeAccounts = calculated
+		mode: import
+		source =
+				VAR Multi =
+				    FILTER (
+				        SUMMARIZE ( sage_category, sage_category[CHART], sage_category[CATEGORY] ),
+				        CALCULATE ( DISTINCTCOUNT ( sage_category[NAME] ) ) > 1
+				    )
+				VAR Hits =
+				    GENERATE (
+				        sage_category,
+				        FILTER ( Accounts, Accounts[AccountID] >= sage_category[LOW] && Accounts[AccountID] <= sage_category[HIGH] )
+				    )
+				VAR GroupRows =
+				    SELECTCOLUMNS ( Hits, "LineID", sage_category[CHART] & "-" & sage_category[CATEGORY], "AccountID", Accounts[AccountID] )
+				VAR DetailRows =
+				    SELECTCOLUMNS (
+				        FILTER ( Hits, sage_category[CATEGORY] IN SELECTCOLUMNS ( Multi, "c", sage_category[CATEGORY] ) ),
+				        "LineID", sage_category[CHART] & "-" & sage_category[CATEGORY] & "-" & sage_category[SORT_ORDER],
+				        "AccountID", Accounts[AccountID]
+				    )
+				RETURN
+				    DISTINCT ( UNION ( GroupRows, DetailRows ) )
+

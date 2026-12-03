@@ -1,0 +1,323 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "wf_deneb",
+  "position": {
+    "x": 70,
+    "y": 94.285714285714292,
+    "z": 0,
+    "height": 985.71428571428578,
+    "width": 1825,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ChartOfAccounts"
+                    }
+                  },
+                  "Property": "Group"
+                }
+              },
+              "queryRef": "ChartOfAccounts.Group",
+              "nativeQueryRef": "Group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ChartOfAccounts"
+                    }
+                  },
+                  "Property": "CategoryID"
+                }
+              },
+              "queryRef": "ChartOfAccounts.CategoryID",
+              "nativeQueryRef": "CategoryID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DatesSlicers"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "DatesSlicers.Month",
+              "nativeQueryRef": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DatesSlicers"
+                    }
+                  },
+                  "Property": "Period"
+                }
+              },
+              "queryRef": "DatesSlicers.Period",
+              "nativeQueryRef": "Period"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "WF_View"
+                }
+              },
+              "queryRef": "_Measures.WF_View",
+              "nativeQueryRef": "WF_View"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "WF_Actual"
+                }
+              },
+              "queryRef": "_Measures.WF_Actual",
+              "nativeQueryRef": "WF_Actual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "WF_Budget"
+                }
+              },
+              "queryRef": "_Measures.WF_Budget",
+              "nativeQueryRef": "WF_Budget"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "WF_Variance"
+                }
+              },
+              "queryRef": "_Measures.WF_Variance",
+              "nativeQueryRef": "WF_Variance"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "WF_Variance_pct"
+                }
+              },
+              "queryRef": "_Measures.WF_Variance_pct",
+              "nativeQueryRef": "WF_Variance_pct"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v6.json\",\"description\":\"Income statement variance, group level. Annual view: Actual, Budget, running variance waterfall and variance % lollipop. 12 months view: one feint red/green bar per month, coloured by variance to budget. Green = favourable, red = adverse.\",\"background\":\"transparent\",\"autosize\":{\"type\":\"fit\",\"contains\":\"padding\"},\"padding\":{\"left\":10,\"right\":16,\"top\":8,\"bottom\":8},\"signals\":[{\"name\":\"good\",\"value\":\"#16A34A\"},{\"name\":\"bad\",\"value\":\"#DC2626\"},{\"name\":\"goodText\",\"value\":\"#86EFAC\"},{\"name\":\"badText\",\"value\":\"#FF8F8F\"},{\"name\":\"textMain\",\"value\":\"#F0F0F0\"},{\"name\":\"textMuted\",\"value\":\"#B8B8B8\"},{\"name\":\"headH\",\"value\":44},{\"name\":\"actX\",\"value\":440},{\"name\":\"budX\",\"value\":560},{\"name\":\"wfX0\",\"update\":\"600\"},{\"name\":\"wfX1\",\"update\":\"max(wfX0 + 260, width * 0.62)\"},{\"name\":\"pctX0\",\"update\":\"wfX1 + 70\"},{\"name\":\"pctX1\",\"update\":\"width - 30\"},{\"name\":\"mX0\",\"update\":\"350\"},{\"name\":\"heatCap\",\"value\":0.3},{\"name\":\"mX1\",\"update\":\"width - 10\"},{\"name\":\"subs\",\"value\":[\"Gross Profits\",\"EBITDA\",\"Profit Before Interest and Tax\",\"Profit Before Tax\",\"Profit After Tax\"]},{\"name\":\"costs\",\"value\":[\"Cost of Goods Sold\",\"Operating Expenses\",\"Depreciation & Ammortization\",\"Interest\",\"Tax\"]}],\"data\":[{\"name\":\"dataset\"},{\"name\":\"groups\",\"source\":\"dataset\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"Group\",\"CategoryID\"]},{\"type\":\"collect\",\"sort\":{\"field\":\"CategoryID\"}},{\"type\":\"formula\",\"expr\":\"indexof(subs, datum.Group) >= 0\",\"as\":\"isSub\"}]},{\"name\":\"viewA\",\"source\":\"dataset\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"WF_View\"]},{\"type\":\"filter\",\"expr\":\"datum.WF_View == ''Annual''\"}]},{\"name\":\"viewM\",\"source\":\"dataset\",\"transform\":[{\"type\":\"aggregate\",\"groupby\":[\"WF_View\"]},{\"type\":\"filter\",\"expr\":\"datum.WF_View == ''12 months''\"}]},{\"name\":\"rows\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.WF_View == ''Annual''\"},{\"type\":\"aggregate\",\"groupby\":[\"Group\",\"CategoryID\"],\"fields\":[\"WF_Actual\",\"WF_Budget\",\"WF_Variance\",\"WF_Variance_pct\"],\"ops\":[\"max\",\"max\",\"max\",\"max\"],\"as\":[\"a\",\"b\",\"v\",\"p\"]},{\"type\":\"collect\",\"sort\":{\"field\":\"CategoryID\"}},{\"type\":\"formula\",\"expr\":\"indexof(subs, datum.Group) >= 0\",\"as\":\"isSub\"},{\"type\":\"formula\",\"expr\":\"indexof(costs, datum.Group) >= 0 ? -1 : 1\",\"as\":\"mult\"},{\"type\":\"formula\",\"expr\":\"datum.a * datum.mult\",\"as\":\"act\"},{\"type\":\"formula\",\"expr\":\"datum.b * datum.mult\",\"as\":\"bud\"},{\"type\":\"formula\",\"expr\":\"datum.v\",\"as\":\"var\"},{\"type\":\"formula\",\"expr\":\"datum.isSub ? 0 : datum.var\",\"as\":\"step\"},{\"type\":\"window\",\"ops\":[\"sum\"],\"fields\":[\"step\"],\"as\":[\"cum\"],\"frame\":[null,0]},{\"type\":\"formula\",\"expr\":\"datum.isSub ? 0 : datum.cum - datum.step\",\"as\":\"start\"},{\"type\":\"formula\",\"expr\":\"datum.isSub ? datum.var : datum.cum\",\"as\":\"end\"},{\"type\":\"formula\",\"expr\":\"isValid(datum.p) ? max(-1, min(1, datum.p)) : null\",\"as\":\"pctC\"}]},{\"name\":\"cells\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.WF_View == ''12 months'' && (isValid(datum.WF_Actual) || isValid(datum.WF_Budget))\"},{\"type\":\"formula\",\"expr\":\"indexof(subs, datum.Group) >= 0\",\"as\":\"isSub\"},{\"type\":\"formula\",\"expr\":\"indexof(costs, datum.Group) >= 0 ? -1 : 1\",\"as\":\"mult\"},{\"type\":\"formula\",\"expr\":\"isValid(datum.WF_Actual) ? datum.WF_Actual * datum.mult : 0\",\"as\":\"act\"},{\"type\":\"formula\",\"expr\":\"datum.act < 0 ? ''('' + format(abs(datum.act), '',.0f'') + '')'' : format(datum.act, '',.0f'')\",\"as\":\"txt\"},{\"type\":\"formula\",\"expr\":\"isValid(datum.WF_Variance) ? datum.WF_Variance : (isValid(datum.WF_Budget) ? -datum.WF_Budget : 0)\",\"as\":\"varC\"},{\"type\":\"formula\",\"expr\":\"(isValid(datum.WF_Budget) && datum.WF_Budget != 0) ? datum.varC / abs(datum.WF_Budget) : null\",\"as\":\"pctV\"},{\"type\":\"formula\",\"expr\":\"isValid(datum.pctV) ? min(1, abs(datum.pctV) / heatCap) : 0\",\"as\":\"heat\"},{\"type\":\"formula\",\"expr\":\"isValid(datum.pctV) ? 0.14 + 0.66 * datum.heat : 0\",\"as\":\"op\"}]},{\"name\":\"monthHdr\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.WF_View == ''12 months''\"},{\"type\":\"aggregate\",\"groupby\":[\"Period\"],\"fields\":[\"Month\"],\"ops\":[\"min\"],\"as\":[\"Month\"]}]}],\"scales\":[{\"name\":\"y\",\"type\":\"band\",\"domain\":{\"data\":\"groups\",\"field\":\"Group\"},\"range\":[{\"signal\":\"headH\"},{\"signal\":\"height\"}],\"paddingInner\":0.0},{\"name\":\"xw\",\"type\":\"linear\",\"domain\":{\"fields\":[{\"data\":\"rows\",\"field\":\"start\"},{\"data\":\"rows\",\"field\":\"end\"}]},\"zero\":true,\"nice\":true,\"range\":[{\"signal\":\"wfX0 + 60\"},{\"signal\":\"wfX1 - 60\"}]},{\"name\":\"xp\",\"type\":\"linear\",\"domain\":[-1,1],\"range\":[{\"signal\":\"pctX0 + 70\"},{\"signal\":\"pctX1 - 120\"}]},{\"name\":\"xm\",\"type\":\"band\",\"domain\":[1,2,3,4,5,6,7,8,9,10,11,12],\"range\":[{\"signal\":\"mX0\"},{\"signal\":\"mX1\"}],\"paddingInner\":0.0}],\"marks\":[{\"type\":\"rule\",\"from\":{\"data\":\"groups\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"x2\":{\"signal\":\"width\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\"},\"stroke\":{\"value\":\"#555555\"},\"strokeWidth\":{\"signal\":\"datum.isSub ? 1 : 0\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"groups\"},\"encode\":{\"update\":{\"x\":{\"value\":4},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"text\":{\"field\":\"Group\"},\"fill\":{\"signal\":\"textMain\"},\"fontSize\":{\"signal\":\"datum.isSub ? 21 : 18\"},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"}}}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"actX\"},\"y\":{\"signal\":\"headH - 14\"},\"align\":{\"value\":\"right\"},\"text\":{\"value\":\"Actual\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"bold\"}}},\"from\":{\"data\":\"viewA\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"budX\"},\"y\":{\"signal\":\"headH - 14\"},\"align\":{\"value\":\"right\"},\"text\":{\"value\":\"Budget\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"bold\"}}},\"from\":{\"data\":\"viewA\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"(wfX0 + wfX1) / 2\"},\"y\":{\"signal\":\"headH - 14\"},\"align\":{\"value\":\"center\"},\"text\":{\"value\":\"Δ Budget\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"bold\"}}},\"from\":{\"data\":\"viewA\"}},{\"type\":\"text\",\"encode\":{\"update\":{\"x\":{\"signal\":\"(pctX0 + pctX1) / 2\"},\"y\":{\"signal\":\"headH - 14\"},\"align\":{\"value\":\"center\"},\"text\":{\"value\":\"Δ % Budget\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"bold\"}}},\"from\":{\"data\":\"viewA\"}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"actX\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"right\"},\"fill\":{\"signal\":\"textMain\"},\"fontSize\":{\"signal\":\"datum.isSub ? 21 : 18\"},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"},\"text\":{\"signal\":\"abs(datum.act) >= 1000000 ? format(datum.act / 1000000, ''.2f'') + ''M'' : format(datum.act / 1000, ''.0f'') + ''k''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"budX\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"right\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"signal\":\"datum.isSub ? 21 : 18\"},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"},\"text\":{\"signal\":\"abs(datum.bud) >= 1000000 ? format(datum.bud / 1000000, ''.2f'') + ''M'' : format(datum.bud / 1000, ''.0f'') + ''k''\"}}}},{\"type\":\"rule\",\"from\":{\"data\":\"viewA\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xw'', 0)\"},\"x2\":{\"signal\":\"scale(''xw'', 0)\"},\"y\":{\"signal\":\"headH\"},\"y2\":{\"signal\":\"height\"},\"stroke\":{\"value\":\"#8A8A8A\"},\"strokeWidth\":{\"value\":1.4}}}},{\"type\":\"rect\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xw'', min(datum.start, datum.end))\"},\"x2\":{\"signal\":\"scale(''xw'', max(datum.start, datum.end))\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') * 0.20\"}},\"height\":{\"signal\":\"bandwidth(''y'') * 0.60\"},\"fill\":{\"signal\":\"datum.var >= 0 ? good : bad\"},\"tooltip\":{\"signal\":\"{''Group'': datum.Group, ''Actual'': format(datum.act, '',.0f''), ''Budget'': format(datum.bud, '',.0f''), ''Variance'': format(datum.var, '',.0f'')}\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xw'', max(datum.start, datum.end)) + 6\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"left\"},\"fill\":{\"signal\":\"datum.var >= 0 ? good : bad\"},\"fontSize\":{\"signal\":\"datum.isSub ? 16 : 14\"},\"text\":{\"signal\":\"datum.var >= 0 ? ''▲'' : ''▼''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xw'', max(datum.start, datum.end)) + 22\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"left\"},\"fill\":{\"signal\":\"textMain\"},\"fontSize\":{\"signal\":\"datum.isSub ? 19 : 17\"},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"},\"text\":{\"signal\":\"(datum.var >= 0 ? ''+'' : ''−'') + (abs(datum.var) >= 1000000 ? format(abs(datum.var) / 1000000, ''.2f'') + ''M'' : format(abs(datum.var) / 1000, ''.0f'') + ''k'')\"}}}},{\"type\":\"rule\",\"from\":{\"data\":\"viewA\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xp'', 0)\"},\"x2\":{\"signal\":\"scale(''xp'', 0)\"},\"y\":{\"signal\":\"headH\"},\"y2\":{\"signal\":\"height\"},\"stroke\":{\"value\":\"#8A8A8A\"},\"strokeWidth\":{\"value\":1.4}}}},{\"type\":\"rule\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xp'', 0)\"},\"x2\":{\"signal\":\"scale(''xp'', datum.pctC)\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"stroke\":{\"signal\":\"datum.var >= 0 ? good : bad\"},\"strokeWidth\":{\"value\":2.2}}}},{\"type\":\"symbol\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xp'', datum.pctC)\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"shape\":{\"value\":\"circle\"},\"size\":{\"value\":90},\"fill\":{\"value\":\"#111111\"},\"stroke\":{\"signal\":\"datum.var >= 0 ? good : bad\"},\"strokeWidth\":{\"value\":2}}}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.pctC >= 0 ? scale(''xp'', datum.pctC) + 12 : scale(''xp'', datum.pctC) - 12\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"signal\":\"datum.pctC >= 0 ? ''left'' : ''right''\"},\"fill\":{\"signal\":\"datum.var >= 0 ? good : bad\"},\"fontSize\":{\"signal\":\"datum.isSub ? 16 : 14\"},\"text\":{\"signal\":\"datum.var >= 0 ? ''▲'' : ''▼''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"rows\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"datum.pctC >= 0 ? scale(''xp'', datum.pctC) + 28 : scale(''xp'', datum.pctC) - 28\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"signal\":\"datum.pctC >= 0 ? ''left'' : ''right''\"},\"fill\":{\"signal\":\"textMain\"},\"fontSize\":{\"signal\":\"datum.isSub ? 19 : 17\"},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"},\"text\":{\"signal\":\"abs(datum.p) > 10 ? ''n/m'' : (datum.p >= 0 ? ''+'' : ''−'') + format(abs(datum.p) * 100, ''.1f'') + ''%''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"cells\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xm'', datum.Period) + bandwidth(''xm'') / 2\"},\"y\":{\"scale\":\"y\",\"field\":\"Group\",\"offset\":{\"signal\":\"bandwidth(''y'') / 2\"}},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"center\"},\"fill\":{\"signal\":\"datum.varC > 0 ? goodText : datum.varC < 0 ? badText : textMain\"},\"fontSize\":{\"value\":18},\"fontWeight\":{\"signal\":\"datum.isSub ? ''bold'' : ''normal''\"},\"text\":{\"field\":\"txt\"},\"tooltip\":{\"signal\":\"{''Group'': datum.Group, ''Month'': datum.Month, ''Actual'': format(datum.act, '',.0f''), ''Budget'': format(datum.WF_Budget * datum.mult, '',.0f''), ''Variance'': format(datum.varC, '',.0f''), ''Variance %'': isValid(datum.pctV) ? format(datum.pctV, ''+.1%'') : ''n/a''}\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"monthHdr\"},\"encode\":{\"update\":{\"x\":{\"signal\":\"scale(''xm'', datum.Period) + bandwidth(''xm'') / 2\"},\"y\":{\"signal\":\"headH - 14\"},\"align\":{\"value\":\"center\"},\"text\":{\"field\":\"Month\"},\"fill\":{\"signal\":\"textMuted\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"bold\"}}}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "954D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1791D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "editor": [
+        {
+          "properties": {
+            "theme": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dark'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Variance to budget at group level. Annual view shows actual, budget, a running variance waterfall and variance percent; 12 months view shows each month actual as a full number, green when ahead of budget and red when behind.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

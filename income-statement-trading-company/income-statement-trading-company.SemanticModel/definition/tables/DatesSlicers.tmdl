@@ -1,0 +1,177 @@
+table DatesSlicers
+	lineageTag: adb33fa7-02ff-436b-b21f-e00517742199
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8ca3633-f8ff-472d-b671-93a12d9c3761
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RelativeFiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 299ccb96-6d00-47d2-bc2e-db0eeeb960eb
+		summarizeBy: sum
+		sourceColumn: RelativeFiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelativeQuarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 57b65fbd-b637-467a-9776-9f0459b3ce59
+		summarizeBy: sum
+		sourceColumn: RelativeQuarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelativeMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: 1581d336-acbe-48d7-95fb-e5024624403e
+		summarizeBy: sum
+		sourceColumn: RelativeMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelativeWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: f219aecf-6a9d-48b0-b698-925ba4a5a225
+		summarizeBy: sum
+		sourceColumn: RelativeWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelativeDay
+		dataType: int64
+		formatString: 0
+		lineageTag: 01452474-ba01-437e-b6ee-da66924d5351
+		summarizeBy: sum
+		sourceColumn: RelativeDay
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 47f607e0-a996-423a-aba8-db261fec51f8
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: 7acf7891-634b-4771-a0d9-5c9142cafbd1
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuarterNo
+		dataType: int64
+		formatString: 0
+		lineageTag: b71f8a73-1de0-43f1-9b18-efcba78623d4
+		summarizeBy: sum
+		sourceColumn: QuarterNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fe0e888-cfa6-4a81-aa6b-4f00643bac6a
+		summarizeBy: sum
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column CalendarYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 5357ef11-3324-4cdf-86cd-b9d526a51cc6
+		summarizeBy: sum
+		sourceColumn: CalendarYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear
+		dataType: string
+		lineageTag: 7d73ffb0-ff29-442a-b252-025df8400d09
+		summarizeBy: none
+		sourceColumn: MonthYear
+		sortByColumn: RelativeMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 1ce9bba6-56ea-4f2a-8954-ed0b08a73d19
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: string
+		lineageTag: 5fa53d78-3637-4be2-ad0f-85994edfa3be
+		summarizeBy: none
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: fbcef18d-ea8a-45d0-aa3d-42ee9f414fa6
+		summarizeBy: sum
+		sourceColumn: DayOfWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgedPeriod
+		dataType: string
+		lineageTag: 4bc4f226-bf4f-43d3-83c3-392a4eb1b627
+		summarizeBy: none
+		sourceColumn: AgedPeriod
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgedPeriodSortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: d56283de-06c6-4894-ad77-32cc3748d34d
+		summarizeBy: sum
+		sourceColumn: AgedPeriodSortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgedWeeks
+		dataType: int64
+		formatString: 0
+		lineageTag: 3affb80e-09fc-4b06-beaa-bf9cd469a9c5
+		summarizeBy: sum
+		sourceColumn: AgedWeeks
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DatesSlicers = m
+		mode: import
+		source =
+				let
+				    Source = Dates
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

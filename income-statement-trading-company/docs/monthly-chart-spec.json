@@ -1,0 +1,316 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "description": "Monthly comparison: selected fiscal year (solid) against prior year (grey), variance above. Variance bars are green when favourable and red when adverse.",
+  "background": null,
+  "autosize": {
+    "type": "fit",
+    "contains": "padding"
+  },
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "axis": {
+      "labelColor": "#B8B8B8",
+      "titleColor": "#B8B8B8",
+      "gridColor": "#444444",
+      "domainColor": "#666666",
+      "tickColor": "#666666",
+      "labelFontSize": 12,
+      "titleFontSize": 12
+    }
+  },
+  "data": {
+    "name": "dataset"
+  },
+  "transform": [
+    {
+      "calculate": "datum['Chart_Actual']",
+      "as": "Actual"
+    },
+    {
+      "calculate": "datum['Chart_PY']",
+      "as": "Prior year"
+    },
+    {
+      "calculate": "datum['Chart_Variance']",
+      "as": "Variance"
+    },
+    {
+      "calculate": "datum['Chart_Variance'] == null ? null : datum['Chart_Variance'] * datum['Chart_Direction']",
+      "as": "Favourable"
+    }
+  ],
+  "vconcat": [
+    {
+      "height": 170,
+      "transform": [
+        {
+          "filter": "datum.Variance != null"
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "Month",
+          "type": "ordinal",
+          "sort": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "axis": null,
+          "scale": {
+            "domain": [
+              "Jan",
+              "Feb",
+              "Mar",
+              "Apr",
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec"
+            ]
+          }
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "width": {
+              "band": 0.45
+            }
+          },
+          "encoding": {
+            "y": {
+              "field": "Variance",
+              "type": "quantitative",
+              "title": "Variance",
+              "axis": {
+                "format": "~s",
+                "tickCount": 4
+              }
+            },
+            "color": {
+              "condition": {
+                "test": "datum.Favourable >= 0",
+                "value": "#16A34A"
+              },
+              "value": "#DC2626"
+            },
+            "tooltip": [
+              {
+                "field": "Month",
+                "title": "Month"
+              },
+              {
+                "field": "Actual",
+                "format": ",.0f"
+              },
+              {
+                "field": "Prior year",
+                "format": ",.0f"
+              },
+              {
+                "field": "Variance",
+                "format": ",.0f"
+              }
+            ]
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "dy": -8,
+            "fontSize": 12,
+            "color": "#F0F0F0"
+          },
+          "transform": [
+            {
+              "calculate": "abs(datum.Variance) >= 1000000 ? format(datum.Variance / 1000000, '.1f') + 'M' : format(datum.Variance / 1000, '.0f') + 'k'",
+              "as": "VarLabel"
+            }
+          ],
+          "encoding": {
+            "y": {
+              "field": "Variance",
+              "type": "quantitative"
+            },
+            "text": {
+              "field": "VarLabel"
+            },
+            "dy": {
+              "condition": {
+                "test": "datum.Variance < 0",
+                "value": 12
+              },
+              "value": -8
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "rule",
+            "color": "#888888"
+          },
+          "encoding": {
+            "y": {
+              "datum": 0
+            }
+          }
+        }
+      ],
+      "width": 820
+    },
+    {
+      "height": 250,
+      "transform": [
+        {
+          "fold": [
+            "Actual",
+            "Prior year"
+          ],
+          "as": [
+            "Series",
+            "Value"
+          ]
+        },
+        {
+          "filter": "datum.Value != null"
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "Month",
+          "type": "ordinal",
+          "sort": [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "title": null,
+          "scale": {
+            "domain": [
+              "Jan",
+              "Feb",
+              "Mar",
+              "Apr",
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec"
+            ]
+          },
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "xOffset": {
+          "field": "Series",
+          "sort": [
+            "Actual",
+            "Prior year"
+          ]
+        },
+        "y": {
+          "field": "Value",
+          "type": "quantitative",
+          "title": "Actual, prior year",
+          "axis": {
+            "format": "~s"
+          }
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "stroke": "#999999",
+            "strokeWidth": 1
+          },
+          "encoding": {
+            "color": {
+              "field": "Series",
+              "type": "nominal",
+              "scale": {
+                "domain": [
+                  "Actual",
+                  "Prior year"
+                ],
+                "range": [
+                  "#FFFFFF",
+                  "#6B6B6B"
+                ]
+              },
+              "legend": null
+            },
+            "tooltip": [
+              {
+                "field": "Month",
+                "title": "Month"
+              },
+              {
+                "field": "Series",
+                "title": "Series"
+              },
+              {
+                "field": "Value",
+                "title": "Value",
+                "format": ",.0f"
+              }
+            ]
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "dy": -6,
+            "fontSize": 11,
+            "color": "#F0F0F0"
+          },
+          "transform": [
+            {
+              "filter": "datum.Series == 'Actual'"
+            },
+            {
+              "calculate": "abs(datum.Value) >= 1000000 ? format(datum.Value / 1000000, '.1f') + 'M' : format(datum.Value / 1000, '.0f') + 'k'",
+              "as": "ValLabel"
+            }
+          ],
+          "encoding": {
+            "text": {
+              "field": "ValLabel"
+            }
+          }
+        }
+      ],
+      "width": 820
+    }
+  ]
+}

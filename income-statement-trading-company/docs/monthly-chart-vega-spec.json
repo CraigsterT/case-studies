@@ -1,0 +1,579 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Monthly comparison: selected fiscal year (solid white) against prior year (hatched) with the variance above. Green = favourable, red = adverse. Vega (not Vega-Lite) so the prior-year bars can be hatched with clipped diagonal lines. No gridlines.",
+  "background": "transparent",
+  "autosize": {
+    "type": "fit",
+    "contains": "padding"
+  },
+  "padding": {
+    "left": 58,
+    "right": 12,
+    "top": 14,
+    "bottom": 30
+  },
+  "signals": [
+    {
+      "name": "good",
+      "value": "#16A34A"
+    },
+    {
+      "name": "bad",
+      "value": "#DC2626"
+    },
+    {
+      "name": "textMain",
+      "value": "#F0F0F0"
+    },
+    {
+      "name": "textMuted",
+      "value": "#B8B8B8"
+    },
+    {
+      "name": "hatchColour",
+      "value": "#9A9A9A"
+    },
+    {
+      "name": "hatchFill",
+      "value": "#2F2F2F"
+    },
+    {
+      "name": "gap",
+      "value": 54
+    },
+    {
+      "name": "hVar",
+      "update": "max(60, (height - gap) * 0.32)"
+    },
+    {
+      "name": "hAct",
+      "update": "max(60, height - gap - hVar)"
+    }
+  ],
+  "data": [
+    {
+      "name": "dataset"
+    },
+    {
+      "name": "d",
+      "source": "dataset",
+      "transform": [
+        {
+          "type": "formula",
+          "expr": "isValid(datum.Chart_Variance) ? datum.Chart_Variance * datum.Chart_Direction : null",
+          "as": "fav"
+        }
+      ]
+    },
+    {
+      "name": "varRows",
+      "source": "d",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "isValid(datum.Chart_Variance)"
+        }
+      ]
+    },
+    {
+      "name": "actRows",
+      "source": "d",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "isValid(datum.Chart_Actual)"
+        }
+      ]
+    },
+    {
+      "name": "pyRows",
+      "source": "d",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "isValid(datum.Chart_PY)"
+        }
+      ]
+    },
+    {
+      "name": "folded",
+      "source": "d",
+      "transform": [
+        {
+          "type": "fold",
+          "fields": [
+            "Chart_Actual",
+            "Chart_PY"
+          ],
+          "as": [
+            "series",
+            "value"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hatchT",
+      "transform": [
+        {
+          "type": "sequence",
+          "start": -490,
+          "stop": 70,
+          "step": 5,
+          "as": "t"
+        }
+      ]
+    },
+    {
+      "name": "monthOrder",
+      "values": [
+        {
+          "m": "Jan"
+        },
+        {
+          "m": "Feb"
+        },
+        {
+          "m": "Mar"
+        },
+        {
+          "m": "Apr"
+        },
+        {
+          "m": "May"
+        },
+        {
+          "m": "Jun"
+        },
+        {
+          "m": "Jul"
+        },
+        {
+          "m": "Aug"
+        },
+        {
+          "m": "Sep"
+        },
+        {
+          "m": "Oct"
+        },
+        {
+          "m": "Nov"
+        },
+        {
+          "m": "Dec"
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "group",
+      "name": "varPanel",
+      "encode": {
+        "update": {
+          "x": {
+            "value": 0
+          },
+          "y": {
+            "value": 0
+          },
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "hVar"
+          }
+        }
+      },
+      "scales": [
+        {
+          "name": "x",
+          "type": "band",
+          "domain": {
+            "data": "monthOrder",
+            "field": "m"
+          },
+          "range": [
+            0,
+            {
+              "signal": "width"
+            }
+          ],
+          "paddingInner": 0.25,
+          "paddingOuter": 0.1
+        },
+        {
+          "name": "y",
+          "type": "linear",
+          "domain": {
+            "data": "varRows",
+            "field": "Chart_Variance"
+          },
+          "nice": true,
+          "zero": true,
+          "range": [
+            {
+              "signal": "hVar"
+            },
+            0
+          ]
+        }
+      ],
+      "axes": [
+        {
+          "orient": "left",
+          "scale": "y",
+          "grid": false,
+          "domain": false,
+          "ticks": false,
+          "tickCount": 4,
+          "format": "~s",
+          "labelColor": {
+            "signal": "textMuted"
+          },
+          "labelFontSize": 11,
+          "title": "Variance",
+          "titleColor": {
+            "signal": "textMuted"
+          },
+          "titleFontSize": 11,
+          "titlePadding": 8
+        }
+      ],
+      "marks": [
+        {
+          "type": "rule",
+          "encode": {
+            "update": {
+              "x": {
+                "value": 0
+              },
+              "x2": {
+                "signal": "width"
+              },
+              "y": {
+                "scale": "y",
+                "value": 0
+              },
+              "stroke": {
+                "value": "#777777"
+              },
+              "strokeWidth": {
+                "value": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "rect",
+          "from": {
+            "data": "varRows"
+          },
+          "encode": {
+            "update": {
+              "x": {
+                "scale": "x",
+                "field": "Month",
+                "offset": {
+                  "signal": "bandwidth('x') * 0.2"
+                }
+              },
+              "width": {
+                "signal": "bandwidth('x') * 0.6"
+              },
+              "y": {
+                "scale": "y",
+                "value": 0
+              },
+              "y2": {
+                "scale": "y",
+                "field": "Chart_Variance"
+              },
+              "fill": {
+                "signal": "datum.fav >= 0 ? good : bad"
+              },
+              "tooltip": {
+                "signal": "{'Month': datum.Month, 'Actual': format(datum.Chart_Actual, ',.0f'), 'Prior year': format(datum.Chart_PY, ',.0f'), 'Variance': format(datum.Chart_Variance, ',.0f')}"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "from": {
+            "data": "varRows"
+          },
+          "encode": {
+            "update": {
+              "x": {
+                "scale": "x",
+                "field": "Month",
+                "offset": {
+                  "signal": "bandwidth('x') / 2"
+                }
+              },
+              "y": {
+                "scale": "y",
+                "field": "Chart_Variance",
+                "offset": {
+                  "signal": "datum.Chart_Variance >= 0 ? -4 : 4"
+                }
+              },
+              "align": {
+                "value": "center"
+              },
+              "baseline": {
+                "signal": "datum.Chart_Variance >= 0 ? 'bottom' : 'top'"
+              },
+              "fontSize": {
+                "value": 11
+              },
+              "fill": {
+                "signal": "textMain"
+              },
+              "text": {
+                "signal": "abs(datum.Chart_Variance) >= 1000000 ? format(datum.Chart_Variance / 1000000, '.1f') + 'M' : format(datum.Chart_Variance / 1000, '.0f') + 'k'"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "name": "cmpPanel",
+      "encode": {
+        "update": {
+          "x": {
+            "value": 0
+          },
+          "y": {
+            "signal": "hVar + gap"
+          },
+          "width": {
+            "signal": "width"
+          },
+          "height": {
+            "signal": "hAct"
+          }
+        }
+      },
+      "scales": [
+        {
+          "name": "x",
+          "type": "band",
+          "domain": {
+            "data": "monthOrder",
+            "field": "m"
+          },
+          "range": [
+            0,
+            {
+              "signal": "width"
+            }
+          ],
+          "paddingInner": 0.25,
+          "paddingOuter": 0.1
+        },
+        {
+          "name": "y",
+          "type": "linear",
+          "domain": {
+            "data": "folded",
+            "field": "value"
+          },
+          "nice": true,
+          "zero": true,
+          "range": [
+            {
+              "signal": "hAct"
+            },
+            0
+          ]
+        }
+      ],
+      "axes": [
+        {
+          "orient": "left",
+          "scale": "y",
+          "grid": false,
+          "domain": false,
+          "ticks": false,
+          "tickCount": 5,
+          "format": "~s",
+          "labelColor": {
+            "signal": "textMuted"
+          },
+          "labelFontSize": 11,
+          "title": "Actual, prior year",
+          "titleColor": {
+            "signal": "textMuted"
+          },
+          "titleFontSize": 11,
+          "titlePadding": 8
+        },
+        {
+          "orient": "bottom",
+          "scale": "x",
+          "grid": false,
+          "domain": true,
+          "domainColor": "#666666",
+          "ticks": false,
+          "labelColor": {
+            "signal": "textMuted"
+          },
+          "labelFontSize": 11,
+          "labelPadding": 6
+        }
+      ],
+      "marks": [
+        {
+          "type": "group",
+          "name": "pyBar",
+          "from": {
+            "data": "pyRows"
+          },
+          "encode": {
+            "update": {
+              "x": {
+                "scale": "x",
+                "field": "Month",
+                "offset": {
+                  "signal": "bandwidth('x') * 0.52"
+                }
+              },
+              "width": {
+                "signal": "bandwidth('x') * 0.38"
+              },
+              "y": {
+                "signal": "min(scale('y', 0), scale('y', datum.Chart_PY))"
+              },
+              "height": {
+                "signal": "max(1, abs(scale('y', 0) - scale('y', datum.Chart_PY)))"
+              },
+              "fill": {
+                "signal": "hatchFill"
+              },
+              "stroke": {
+                "signal": "hatchColour"
+              },
+              "strokeWidth": {
+                "value": 1
+              },
+              "tooltip": {
+                "signal": "{'Month': datum.Month, 'Prior year': format(datum.Chart_PY, ',.0f')}"
+              },
+              "clip": {
+                "value": true
+              }
+            }
+          },
+          "marks": [
+            {
+              "type": "rule",
+              "from": {
+                "data": "hatchT"
+              },
+              "encode": {
+                "update": {
+                  "x": {
+                    "field": "t"
+                  },
+                  "y": {
+                    "value": 480
+                  },
+                  "x2": {
+                    "signal": "datum.t + 480"
+                  },
+                  "y2": {
+                    "value": 0
+                  },
+                  "stroke": {
+                    "signal": "hatchColour"
+                  },
+                  "strokeWidth": {
+                    "value": 1.2
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "from": {
+            "data": "actRows"
+          },
+          "encode": {
+            "update": {
+              "x": {
+                "scale": "x",
+                "field": "Month",
+                "offset": {
+                  "signal": "bandwidth('x') * 0.1"
+                }
+              },
+              "width": {
+                "signal": "bandwidth('x') * 0.38"
+              },
+              "y": {
+                "scale": "y",
+                "value": 0
+              },
+              "y2": {
+                "scale": "y",
+                "field": "Chart_Actual"
+              },
+              "fill": {
+                "value": "#FFFFFF"
+              },
+              "tooltip": {
+                "signal": "{'Month': datum.Month, 'Actual': format(datum.Chart_Actual, ',.0f')}"
+              }
+            }
+          }
+        },
+        {
+          "type": "text",
+          "from": {
+            "data": "actRows"
+          },
+          "encode": {
+            "update": {
+              "x": {
+                "scale": "x",
+                "field": "Month",
+                "offset": {
+                  "signal": "bandwidth('x') * 0.29"
+                }
+              },
+              "y": {
+                "scale": "y",
+                "field": "Chart_Actual",
+                "offset": {
+                  "value": -4
+                }
+              },
+              "align": {
+                "value": "center"
+              },
+              "baseline": {
+                "value": "bottom"
+              },
+              "fontSize": {
+                "value": 10
+              },
+              "fill": {
+                "signal": "textMain"
+              },
+              "text": {
+                "signal": "abs(datum.Chart_Actual) >= 1000000 ? format(datum.Chart_Actual / 1000000, '.1f') + 'M' : format(datum.Chart_Actual / 1000, '.0f') + 'k'"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+table sage_goup
+	isHidden
+	lineageTag: 84ea3df6-8e09-489c-9813-caf240659907
+
+	column CHART
+		dataType: int64
+		formatString: 0
+		lineageTag: 74a0dd1a-014d-4e89-8822-1d7910c1b2db
+		summarizeBy: none
+		sourceColumn: CHART
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f9c7400-7d20-41c8-96bc-f848a3175cfe
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column TITLE
+		dataType: string
+		lineageTag: 09186aba-37fb-4641-a493-c9e877524b4a
+		summarizeBy: none
+		sourceColumn: TITLE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sage_goup = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Accounts.xlsx"), null, true),
+				    sage_goup_Table = Source{[Item="sage_goup",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(sage_goup_Table,{{"CHART", Int64.Type}, {"CATEGORY", Int64.Type}, {"TITLE", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

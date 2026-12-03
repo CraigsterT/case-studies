@@ -1,0 +1,72 @@
+/// Flow definitions for the Sankey (Deneb). One row per link: Source, Target, levels for left-to-right placement, and the group/line whose value sizes the link (target node total, sign-adjusted so costs are positive). Disconnected table; values come from Sankey_Actual / Sankey_Budget.
+table Sankey_Flows
+	lineageTag: f3e47eb9-2e5c-4a10-a50d-ba7f76593358
+
+	column Source
+		lineageTag: 7cf34665-5969-4a92-ba7e-5a5c84f65797
+		isNameInferred
+		sourceColumn: [Source]
+
+	column Target
+		lineageTag: d20f7083-497e-4d40-8060-f44f62683a03
+		isNameInferred
+		sourceColumn: [Target]
+
+	column SourceLevel
+		lineageTag: 22bcc9fd-aa1d-4953-989c-699a24fd7008
+		isNameInferred
+		sourceColumn: [SourceLevel]
+
+	column TargetLevel
+		lineageTag: bd4572fc-75e4-4645-8dbe-f7b485dba43e
+		isNameInferred
+		sourceColumn: [TargetLevel]
+
+	column ValueGroup
+		lineageTag: f647eadd-0ee4-4d65-a9f5-6ad9b8922cdc
+		isNameInferred
+		sourceColumn: [ValueGroup]
+
+	column ValueLine
+		lineageTag: 3b4221fb-1549-4da4-a877-dd33e9c9d83a
+		isNameInferred
+		sourceColumn: [ValueLine]
+
+	column Sign
+		lineageTag: ea5cb528-1b82-4b1a-8c34-487d2d4adc39
+		isNameInferred
+		sourceColumn: [Sign]
+
+	partition Sankey_Flows = calculated
+		mode: import
+		source =
+				VAR Chain =
+				    DATATABLE(
+				        "Source", STRING, "Target", STRING, "SourceLevel", INTEGER, "TargetLevel", INTEGER,
+				        "ValueGroup", STRING, "ValueLine", STRING, "Sign", INTEGER,
+				        {
+				            {"Revenue", "Cost of Goods Sold", 1, 2, "Cost of Goods Sold", "", -1},
+				            {"Revenue", "Gross Profits", 1, 2, "Gross Profits", "", 1},
+				            {"Gross Profits", "Operating Expenses", 2, 3, "Operating Expenses", "", -1},
+				            {"Gross Profits", "EBITDA", 2, 3, "EBITDA", "", 1},
+				            {"EBITDA", "Depreciation & Ammortization", 3, 4, "Depreciation & Ammortization", "", -1},
+				            {"EBITDA", "Profit Before Interest and Tax", 3, 4, "Profit Before Interest and Tax", "", 1},
+				            {"Profit Before Interest and Tax", "Interest", 4, 5, "Interest", "", -1},
+				            {"Profit Before Interest and Tax", "Profit Before Tax", 4, 5, "Profit Before Tax", "", 1},
+				            {"Profit Before Tax", "Tax", 5, 6, "Tax", "", -1},
+				            {"Profit Before Tax", "Profit After Tax", 5, 6, "Profit After Tax", "", 1}
+				        }
+				    )
+				VAR Lines =
+				    SELECTCOLUMNS(
+				        FILTER(ChartOfAccounts, ChartOfAccounts[Kind] <> "Group" && ChartOfAccounts[Group] IN {"Revenue", "Cost of Goods Sold", "Operating Expenses", "Depreciation & Ammortization"}),
+				        "Source", IF(ChartOfAccounts[Group] = "Revenue", ChartOfAccounts[Line], ChartOfAccounts[Group]),
+				        "Target", IF(ChartOfAccounts[Group] = "Revenue", ChartOfAccounts[Group], ChartOfAccounts[Line]),
+				        "SourceLevel", SWITCH(ChartOfAccounts[Group], "Revenue", 0, "Cost of Goods Sold", 2, "Operating Expenses", 3, 4),
+				        "TargetLevel", SWITCH(ChartOfAccounts[Group], "Revenue", 1, "Cost of Goods Sold", 3, "Operating Expenses", 4, 5),
+				        "ValueGroup", ChartOfAccounts[Group],
+				        "ValueLine", ChartOfAccounts[Line],
+				        "Sign", IF(ChartOfAccounts[Group] = "Revenue", 1, -1)
+				    )
+				RETURN UNION(Chain, Lines)
+

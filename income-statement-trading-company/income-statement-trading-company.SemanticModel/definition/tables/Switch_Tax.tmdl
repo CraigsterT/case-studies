@@ -1,0 +1,19 @@
+/// Disconnected slicer table. Corrected = tax accrual journals (rate x profit before tax) and the original tax postings are left out. Original = the source's own tax postings and the accrual left out. Default is Corrected.
+table Switch_Tax
+	lineageTag: b0388fac-2fc1-443e-bcd0-993aff906f49
+
+	column Option
+		lineageTag: 2b3fa2f8-55f0-4747-a891-c5ed4d5c3cfc
+		isNameInferred
+		sourceColumn: [Option]
+		sortByColumn: Sort
+
+	column Sort
+		lineageTag: 3294fa40-e97c-47fb-b2f3-d7ad72e23a2d
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition Switch_Tax = calculated
+		mode: import
+		source = DATATABLE ( "Option", STRING, "Sort", INTEGER, { { "Corrected", 1 }, { "Original", 2 } } )
+

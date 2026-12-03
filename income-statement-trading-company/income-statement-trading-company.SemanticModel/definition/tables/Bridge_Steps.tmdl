@@ -1,0 +1,27 @@
+/// Steps for the budget-to-actual profit bridge (waterfall). Disconnected: Step is the axis, Group is the chart-of-accounts group the step reads, Sort orders the steps. The Bridge_Variance measure reads the selected step.
+table Bridge_Steps
+	lineageTag: 545e47f5-4f60-4bab-9758-90184cb8ecaa
+
+	column Step
+		lineageTag: a22c5d94-6a26-4b22-91c1-d7ff2619d4ac
+		isNameInferred
+		sourceColumn: [Step]
+		sortByColumn: Sort
+
+	column Group
+		isHidden
+		lineageTag: df7fb666-31c2-4b5a-9c87-5d642dcd1cd1
+		isNameInferred
+		sourceColumn: [Group]
+
+	column Sort
+		isHidden
+		lineageTag: 7a584aa1-ba8c-4328-b7c2-e82c6493c7aa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition Bridge_Steps = calculated
+		mode: import
+		source = DATATABLE("Step", STRING, "Group", STRING, "Sort", INTEGER, {{"Revenue", "Revenue", 1}, {"Cost of goods sold", "Cost of Goods Sold", 2}, {"Operating expenses", "Operating Expenses", 3}, {"Depreciation & amortisation", "Depreciation & Ammortization", 4}, {"Interest", "Interest", 5}, {"Tax", "Tax", 6}})
+

@@ -1,0 +1,22 @@
+/// One row per nominal account found in the journals. No account names exist in the source, so the label is the ID.
+table Accounts
+	lineageTag: b1618770-ff3d-47b2-90db-8d855eb82e03
+
+	column AccountID
+		lineageTag: 409db3f7-58dc-4ee4-a9b6-4ce62bd188bc
+		isNameInferred
+		sourceColumn: [AccountID]
+
+	column Account
+		lineageTag: f49c9a51-e404-411f-9bbe-293f2e6ecfc0
+		isNameInferred
+		sourceColumn: [Account]
+
+	partition Accounts = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    DISTINCT ( SELECTCOLUMNS ( journal_transactions, "AccountID", journal_transactions[AccountID] ) ),
+				    "Account", "Account " & [AccountID]
+				)
+

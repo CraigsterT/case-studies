@@ -1,0 +1,219 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "af9899daad1643ed20bc",
+  "position": {
+    "x": 1004.6197183098591,
+    "y": 100.05633802816901,
+    "z": 6000,
+    "height": 502.9859154929577,
+    "width": 899.15492957746471,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dates"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Dates.Month",
+              "nativeQueryRef": "Month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chart_Actual"
+                }
+              },
+              "queryRef": "_Measures.Chart_Actual",
+              "nativeQueryRef": "Chart_Actual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chart_PY"
+                }
+              },
+              "queryRef": "_Measures.Chart_PY",
+              "nativeQueryRef": "Chart_PY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chart_Variance"
+                }
+              },
+              "queryRef": "_Measures.Chart_Variance",
+              "nativeQueryRef": "Chart_Variance"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Chart_Direction"
+                }
+              },
+              "queryRef": "_Measures.Chart_Direction",
+              "nativeQueryRef": "Chart_Direction"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega/v5.json\",\n  \"description\": \"Monthly comparison: selected fiscal year (solid white) against prior year (hatched) with the variance above. Green = favourable, red = adverse. Vega (not Vega-Lite) so the prior-year bars can be hatched with clipped diagonal lines. No gridlines.\",\n  \"background\": \"transparent\",\n  \"autosize\": {\n    \"type\": \"fit\",\n    \"contains\": \"padding\"\n  },\n  \"padding\": {\n    \"left\": 58,\n    \"right\": 12,\n    \"top\": 14,\n    \"bottom\": 30\n  },\n  \"signals\": [\n    {\n      \"name\": \"good\",\n      \"value\": \"#16A34A\"\n    },\n    {\n      \"name\": \"bad\",\n      \"value\": \"#DC2626\"\n    },\n    {\n      \"name\": \"textMain\",\n      \"value\": \"#F0F0F0\"\n    },\n    {\n      \"name\": \"textMuted\",\n      \"value\": \"#B8B8B8\"\n    },\n    {\n      \"name\": \"hatchColour\",\n      \"value\": \"#9A9A9A\"\n    },\n    {\n      \"name\": \"hatchFill\",\n      \"value\": \"#2F2F2F\"\n    },\n    {\n      \"name\": \"gap\",\n      \"value\": 54\n    },\n    {\n      \"name\": \"hVar\",\n      \"update\": \"max(60, (height - gap) * 0.32)\"\n    },\n    {\n      \"name\": \"hAct\",\n      \"update\": \"max(60, height - gap - hVar)\"\n    }\n  ],\n  \"data\": [\n    {\n      \"name\": \"dataset\"\n    },\n    {\n      \"name\": \"d\",\n      \"source\": \"dataset\",\n      \"transform\": [\n        {\n          \"type\": \"formula\",\n          \"expr\": \"isValid(datum.Chart_Variance) ? datum.Chart_Variance * datum.Chart_Direction : null\",\n          \"as\": \"fav\"\n        }\n      ]\n    },\n    {\n      \"name\": \"varRows\",\n      \"source\": \"d\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.Chart_Variance)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"actRows\",\n      \"source\": \"d\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.Chart_Actual)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"pyRows\",\n      \"source\": \"d\",\n      \"transform\": [\n        {\n          \"type\": \"filter\",\n          \"expr\": \"isValid(datum.Chart_PY)\"\n        }\n      ]\n    },\n    {\n      \"name\": \"folded\",\n      \"source\": \"d\",\n      \"transform\": [\n        {\n          \"type\": \"fold\",\n          \"fields\": [\n            \"Chart_Actual\",\n            \"Chart_PY\"\n          ],\n          \"as\": [\n            \"series\",\n            \"value\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"hatchT\",\n      \"transform\": [\n        {\n          \"type\": \"sequence\",\n          \"start\": -490,\n          \"stop\": 70,\n          \"step\": 5,\n          \"as\": \"t\"\n        }\n      ]\n    },\n    {\n      \"name\": \"monthOrder\",\n      \"values\": [\n        {\n          \"m\": \"Jan\"\n        },\n        {\n          \"m\": \"Feb\"\n        },\n        {\n          \"m\": \"Mar\"\n        },\n        {\n          \"m\": \"Apr\"\n        },\n        {\n          \"m\": \"May\"\n        },\n        {\n          \"m\": \"Jun\"\n        },\n        {\n          \"m\": \"Jul\"\n        },\n        {\n          \"m\": \"Aug\"\n        },\n        {\n          \"m\": \"Sep\"\n        },\n        {\n          \"m\": \"Oct\"\n        },\n        {\n          \"m\": \"Nov\"\n        },\n        {\n          \"m\": \"Dec\"\n        }\n      ]\n    }\n  ],\n  \"marks\": [\n    {\n      \"type\": \"group\",\n      \"name\": \"varPanel\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"y\": {\n            \"value\": 0\n          },\n          \"width\": {\n            \"signal\": \"width\"\n          },\n          \"height\": {\n            \"signal\": \"hVar\"\n          }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": {\n            \"data\": \"monthOrder\",\n            \"field\": \"m\"\n          },\n          \"range\": [\n            0,\n            {\n              \"signal\": \"width\"\n            }\n          ],\n          \"paddingInner\": 0.25,\n          \"paddingOuter\": 0.1\n        },\n        {\n          \"name\": \"y\",\n          \"type\": \"linear\",\n          \"domain\": {\n            \"data\": \"varRows\",\n            \"field\": \"Chart_Variance\"\n          },\n          \"nice\": true,\n          \"zero\": true,\n          \"range\": [\n            {\n              \"signal\": \"hVar\"\n            },\n            0\n          ]\n        }\n      ],\n      \"axes\": [\n        {\n          \"orient\": \"left\",\n          \"scale\": \"y\",\n          \"grid\": false,\n          \"domain\": false,\n          \"ticks\": false,\n          \"tickCount\": 4,\n          \"format\": \"~s\",\n          \"labelColor\": {\n            \"signal\": \"textMuted\"\n          },\n          \"labelFontSize\": 11,\n          \"title\": \"Variance\",\n          \"titleColor\": {\n            \"signal\": \"textMuted\"\n          },\n          \"titleFontSize\": 11,\n          \"titlePadding\": 8\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"rule\",\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"value\": 0\n              },\n              \"x2\": {\n                \"signal\": \"width\"\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"value\": 0\n              },\n              \"stroke\": {\n                \"value\": \"#777777\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\n            \"data\": \"varRows\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"Month\",\n                \"offset\": {\n                  \"signal\": \"bandwidth(''x'') * 0.2\"\n                }\n              },\n              \"width\": {\n                \"signal\": \"bandwidth(''x'') * 0.6\"\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"value\": 0\n              },\n              \"y2\": {\n                \"scale\": \"y\",\n                \"field\": \"Chart_Variance\"\n              },\n              \"fill\": {\n                \"signal\": \"datum.fav >= 0 ? good : bad\"\n              },\n              \"tooltip\": {\n                \"signal\": \"{''Month'': datum.Month, ''Actual'': format(datum.Chart_Actual, '',.0f''), ''Prior year'': format(datum.Chart_PY, '',.0f''), ''Variance'': format(datum.Chart_Variance, '',.0f'')}\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"varRows\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"Month\",\n                \"offset\": {\n                  \"signal\": \"bandwidth(''x'') / 2\"\n                }\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"field\": \"Chart_Variance\",\n                \"offset\": {\n                  \"signal\": \"datum.Chart_Variance >= 0 ? -4 : 4\"\n                }\n              },\n              \"align\": {\n                \"value\": \"center\"\n              },\n              \"baseline\": {\n                \"signal\": \"datum.Chart_Variance >= 0 ? ''bottom'' : ''top''\"\n              },\n              \"fontSize\": {\n                \"value\": 11\n              },\n              \"fill\": {\n                \"signal\": \"textMain\"\n              },\n              \"text\": {\n                \"signal\": \"abs(datum.Chart_Variance) >= 1000000 ? format(datum.Chart_Variance / 1000000, ''.1f'') + ''M'' : format(datum.Chart_Variance / 1000, ''.0f'') + ''k''\"\n              }\n            }\n          }\n        }\n      ]\n    },\n    {\n      \"type\": \"group\",\n      \"name\": \"cmpPanel\",\n      \"encode\": {\n        \"update\": {\n          \"x\": {\n            \"value\": 0\n          },\n          \"y\": {\n            \"signal\": \"hVar + gap\"\n          },\n          \"width\": {\n            \"signal\": \"width\"\n          },\n          \"height\": {\n            \"signal\": \"hAct\"\n          }\n        }\n      },\n      \"scales\": [\n        {\n          \"name\": \"x\",\n          \"type\": \"band\",\n          \"domain\": {\n            \"data\": \"monthOrder\",\n            \"field\": \"m\"\n          },\n          \"range\": [\n            0,\n            {\n              \"signal\": \"width\"\n            }\n          ],\n          \"paddingInner\": 0.25,\n          \"paddingOuter\": 0.1\n        },\n        {\n          \"name\": \"y\",\n          \"type\": \"linear\",\n          \"domain\": {\n            \"data\": \"folded\",\n            \"field\": \"value\"\n          },\n          \"nice\": true,\n          \"zero\": true,\n          \"range\": [\n            {\n              \"signal\": \"hAct\"\n            },\n            0\n          ]\n        }\n      ],\n      \"axes\": [\n        {\n          \"orient\": \"left\",\n          \"scale\": \"y\",\n          \"grid\": false,\n          \"domain\": false,\n          \"ticks\": false,\n          \"tickCount\": 5,\n          \"format\": \"~s\",\n          \"labelColor\": {\n            \"signal\": \"textMuted\"\n          },\n          \"labelFontSize\": 11,\n          \"title\": \"Actual, prior year\",\n          \"titleColor\": {\n            \"signal\": \"textMuted\"\n          },\n          \"titleFontSize\": 11,\n          \"titlePadding\": 8\n        },\n        {\n          \"orient\": \"bottom\",\n          \"scale\": \"x\",\n          \"grid\": false,\n          \"domain\": true,\n          \"domainColor\": \"#666666\",\n          \"ticks\": false,\n          \"labelColor\": {\n            \"signal\": \"textMuted\"\n          },\n          \"labelFontSize\": 11,\n          \"labelPadding\": 6\n        }\n      ],\n      \"marks\": [\n        {\n          \"type\": \"group\",\n          \"name\": \"pyBar\",\n          \"from\": {\n            \"data\": \"pyRows\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"Month\",\n                \"offset\": {\n                  \"signal\": \"bandwidth(''x'') * 0.52\"\n                }\n              },\n              \"width\": {\n                \"signal\": \"bandwidth(''x'') * 0.38\"\n              },\n              \"y\": {\n                \"signal\": \"min(scale(''y'', 0), scale(''y'', datum.Chart_PY))\"\n              },\n              \"height\": {\n                \"signal\": \"max(1, abs(scale(''y'', 0) - scale(''y'', datum.Chart_PY)))\"\n              },\n              \"fill\": {\n                \"signal\": \"hatchFill\"\n              },\n              \"stroke\": {\n                \"signal\": \"hatchColour\"\n              },\n              \"strokeWidth\": {\n                \"value\": 1\n              },\n              \"tooltip\": {\n                \"signal\": \"{''Month'': datum.Month, ''Prior year'': format(datum.Chart_PY, '',.0f'')}\"\n              },\n              \"clip\": {\n                \"value\": true\n              }\n            }\n          },\n          \"marks\": [\n            {\n              \"type\": \"rule\",\n              \"from\": {\n                \"data\": \"hatchT\"\n              },\n              \"encode\": {\n                \"update\": {\n                  \"x\": {\n                    \"field\": \"t\"\n                  },\n                  \"y\": {\n                    \"value\": 480\n                  },\n                  \"x2\": {\n                    \"signal\": \"datum.t + 480\"\n                  },\n                  \"y2\": {\n                    \"value\": 0\n                  },\n                  \"stroke\": {\n                    \"signal\": \"hatchColour\"\n                  },\n                  \"strokeWidth\": {\n                    \"value\": 1.2\n                  }\n                }\n              }\n            }\n          ]\n        },\n        {\n          \"type\": \"rect\",\n          \"from\": {\n            \"data\": \"actRows\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"Month\",\n                \"offset\": {\n                  \"signal\": \"bandwidth(''x'') * 0.1\"\n                }\n              },\n              \"width\": {\n                \"signal\": \"bandwidth(''x'') * 0.38\"\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"value\": 0\n              },\n              \"y2\": {\n                \"scale\": \"y\",\n                \"field\": \"Chart_Actual\"\n              },\n              \"fill\": {\n                \"value\": \"#FFFFFF\"\n              },\n              \"tooltip\": {\n                \"signal\": \"{''Month'': datum.Month, ''Actual'': format(datum.Chart_Actual, '',.0f'')}\"\n              }\n            }\n          }\n        },\n        {\n          \"type\": \"text\",\n          \"from\": {\n            \"data\": \"actRows\"\n          },\n          \"encode\": {\n            \"update\": {\n              \"x\": {\n                \"scale\": \"x\",\n                \"field\": \"Month\",\n                \"offset\": {\n                  \"signal\": \"bandwidth(''x'') * 0.29\"\n                }\n              },\n              \"y\": {\n                \"scale\": \"y\",\n                \"field\": \"Chart_Actual\",\n                \"offset\": {\n                  \"value\": -4\n                }\n              },\n              \"align\": {\n                \"value\": \"center\"\n              },\n              \"baseline\": {\n                \"value\": \"bottom\"\n              },\n              \"fontSize\": {\n                \"value\": 10\n              },\n              \"fill\": {\n                \"signal\": \"textMain\"\n              },\n              \"text\": {\n                \"signal\": \"abs(datum.Chart_Actual) >= 1000000 ? format(datum.Chart_Actual / 1000000, ''.1f'') + ''M'' : format(datum.Chart_Actual / 1000, ''.0f'') + ''k''\"\n              }\n            }\n          }\n        }\n      ]\n    }\n  ]\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"autosize\": {\n    \"contains\": \"padding\",\n    \"type\": \"fit\"\n  }\n}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "471D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "865D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

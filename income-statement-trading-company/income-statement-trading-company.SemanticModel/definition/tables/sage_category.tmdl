@@ -1,0 +1,80 @@
+table sage_category
+	isHidden
+	lineageTag: 98bab2e6-0913-49f4-842d-0cd9f1d9287a
+
+	column CHART
+		dataType: int64
+		formatString: 0
+		lineageTag: a878ac8d-2755-4e84-b414-8bc7549a6366
+		summarizeBy: sum
+		sourceColumn: CHART
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY
+		dataType: int64
+		formatString: 0
+		lineageTag: 82a091a6-0c19-4427-815a-ea0d203bfa99
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+		annotation SummarizationSetBy = Automatic
+
+	column FLAG_ASSET_LIABILITY
+		dataType: int64
+		formatString: 0
+		lineageTag: e536f765-bcb0-4f56-98cf-33b7cc1c24e3
+		summarizeBy: sum
+		sourceColumn: FLAG_ASSET_LIABILITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column NAME
+		dataType: string
+		lineageTag: d2704dcd-5655-45fe-8d8b-fa3a882cb2cc
+		summarizeBy: none
+		sourceColumn: NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOW
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ddaed73-a785-4e8b-9429-6da5700fe1eb
+		summarizeBy: sum
+		sourceColumn: LOW
+
+		annotation SummarizationSetBy = Automatic
+
+	column HIGH
+		dataType: int64
+		formatString: 0
+		lineageTag: 3549278c-e6c5-4ac3-b6bf-817cbabdff16
+		summarizeBy: sum
+		sourceColumn: HIGH
+
+		annotation SummarizationSetBy = Automatic
+
+	column SORT_ORDER
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a1a49ef-ebe7-44d6-851d-110772bf33ee
+		summarizeBy: sum
+		sourceColumn: SORT_ORDER
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sage_category = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Accounts.xlsx"), null, true),
+				    Sage_category_Table = Source{[Item="Sage_category",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Sage_category_Table,{{"CHART", Int64.Type}, {"CATEGORY", Int64.Type}, {"FLAG_ASSET_LIABILITY", Int64.Type}, {"NAME", type text}, {"LOW", Int64.Type}, {"HIGH", Int64.Type}, {"SORT_ORDER", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

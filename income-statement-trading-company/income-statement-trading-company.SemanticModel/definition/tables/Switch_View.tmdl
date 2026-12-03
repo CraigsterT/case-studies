@@ -1,0 +1,19 @@
+/// Disconnected slicer table for the variance waterfall tab. Annual = one row per group for the selected fiscal year. 12 months = one row per group with a bar per month. Default is Annual.
+table Switch_View
+	lineageTag: 92eb5454-7613-4a6a-8e0a-a37736864328
+
+	column Option
+		lineageTag: 04b844df-cc66-4e3b-8024-f9da7e0d387b
+		isNameInferred
+		sourceColumn: [Option]
+		sortByColumn: Sort
+
+	column Sort
+		lineageTag: 4cc73a2f-44b7-4300-bace-546292782c5e
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition Switch_View = calculated
+		mode: import
+		source = DATATABLE ( "Option", STRING, "Sort", INTEGER, { { "Annual", 1 }, { "12 months", 2 } } )
+

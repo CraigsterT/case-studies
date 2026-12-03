@@ -1,0 +1,236 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 511,
+            "y": 169.5
+          },
+          "nodeIndex": "journal_transactions",
+          "nodeLineageTag": "d9fe2871-0fbf-4176-b937-12cb3b89b848",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4,
+          "expandedHeight": 248
+        },
+        {
+          "location": {
+            "x": 1274.3053431963385,
+            "y": 293.18133370552221
+          },
+          "nodeIndex": "sage_category",
+          "nodeLineageTag": "98bab2e6-0913-49f4-842d-0cd9f1d9287a",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 1275.7146763435774,
+            "y": 571.31866629447779
+          },
+          "nodeIndex": "sage_goup",
+          "nodeLineageTag": "84ea3df6-8e09-489c-9813-caf240659907",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 640,
+            "y": 0
+          },
+          "nodeIndex": "Accounts",
+          "nodeLineageTag": "b1618770-ff3d-47b2-90db-8d855eb82e03",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 978,
+            "y": 0
+          },
+          "nodeIndex": "ChartOfAccounts",
+          "nodeLineageTag": "e49940e8-2180-4f94-9ac7-f6d70790495d",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 7,
+          "expandedHeight": 200
+        },
+        {
+          "location": {
+            "x": 1270.7146763435774,
+            "y": 0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "a99c3f1c-e342-498b-b6bb-efa520c58f61",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 869,
+            "y": 257
+          },
+          "nodeIndex": "BridgeAccounts",
+          "nodeLineageTag": "e890e425-8a43-408b-b2bb-337697305e05",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 9,
+          "expandedHeight": 128
+        },
+        {
+          "location": {
+            "x": 1563.2013532454382,
+            "y": 0
+          },
+          "nodeIndex": "Switch_YearStart",
+          "nodeLineageTag": "42247700-d058-4ca3-845e-98bd1748fa7d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 322,
+            "y": 0
+          },
+          "nodeIndex": "Dates",
+          "nodeLineageTag": "104a47c6-9d1e-45c4-b9be-5b70d537a7af",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 11,
+          "expandedHeight": 164
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "DatesSlicers",
+          "nodeLineageTag": "adb33fa7-02ff-436b-b21f-e00517742199",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 10,
+          "expandedHeight": 164
+        },
+        {
+          "location": {
+            "x": 1566.429352687155,
+            "y": 152.31866629447779
+          },
+          "nodeIndex": "Switch_Period",
+          "nodeLineageTag": "9cf6c18e-4999-4e5d-8f4e-4a206ca1b7d1",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1566.0200195399161,
+            "y": 326.9093331472389
+          },
+          "nodeIndex": "Switch_Tax",
+          "nodeLineageTag": "b0388fac-2fc1-443e-bcd0-993aff906f49",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 502.17277182603812,
+            "y": 335.16727832374232
+          },
+          "nodeIndex": "Budget_Facts",
+          "nodeLineageTag": "c95510cd-fc73-4572-96b3-08e9cc4ea015",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 3,
+          "expandedHeight": 200
+        },
+        {
+          "location": {
+            "x": 1850.429352687155,
+            "y": 285.6593331472389
+          },
+          "nodeIndex": "Bridge_Steps",
+          "nodeLineageTag": "545e47f5-4f60-4bab-9758-90184cb8ecaa",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2134.4293526871552,
+            "y": 237.6593331472389
+          },
+          "nodeIndex": "Sankey_Flows",
+          "nodeLineageTag": "f3e47eb9-2e5c-4a10-a50d-ba7f76593358",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2418.4293526871552,
+            "y": 297.6593331472389
+          },
+          "nodeIndex": "Switch_Metric",
+          "nodeLineageTag": "203bde55-1395-4aa4-9885-6b6f402b73eb",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 79.553182037699841,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

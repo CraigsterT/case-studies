@@ -1,0 +1,21 @@
+/// Metric selector for the monthly comparison chart. Disconnected: it filters nothing, the Chart_ measures read the selection. Cost metrics are shown as positive numbers.
+table Switch_Metric
+	lineageTag: 203bde55-1395-4aa4-9885-6b6f402b73eb
+
+	column Metric
+		lineageTag: 73cb4d62-9f04-4303-a511-e9276b93828f
+		isNameInferred
+		sourceColumn: [Metric]
+		sortByColumn: Sort
+
+	column Sort
+		isHidden
+		lineageTag: 14b3a14b-bb40-47be-944b-bcd719bbb47b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+	partition Switch_Metric = calculated
+		mode: import
+		source = DATATABLE("Metric", STRING, "Sort", INTEGER, {{"Sales", 1}, {"Gross Profit", 2}, {"Overheads", 3}, {"Total Expenses", 4}, {"Profit after Tax", 5}})
+

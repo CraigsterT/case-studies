@@ -1,0 +1,389 @@
+/// Holds the model measures.
+table _Measures
+	lineageTag: a99c3f1c-e342-498b-b6bb-efa520c58f61
+
+	/// Current slicer choice for the Year start journals. Defaults to Exclude.
+	measure 'Year Start Setting' = SELECTEDVALUE ( Switch_YearStart[Option], "Exclude" )
+		displayFolder: Switches
+		lineageTag: 0e8a8a1a-bbde-47a6-be26-69b0028150ef
+
+	/// Signed P&L amount (credit minus debit) for the report line in context. Revenue positive, costs negative. Year start journals are excluded unless the Year start switch says Include. Tax lines: Corrected (default) leaves out the original postings on the tax account, so the accrual lines stand; Original leaves out the accrual lines and keeps the source postings.
+	measure Base_PL_Actual =
+			VAR IncludeYearStart = [Year Start Setting] = "Include"
+			VAR ExcludedTaxLine =
+			    IF ( [Tax Setting] = "Corrected", "Original tax", "Tax accrual" )
+			RETURN
+			    IF (
+			        IncludeYearStart,
+			        CALCULATE (
+			            SUM ( journal_transactions[Amount] ),
+			            journal_transactions[TaxLine] <> ExcludedTaxLine
+			        ),
+			        CALCULATE (
+			            SUM ( journal_transactions[Amount] ),
+			            journal_transactions[JournalType] = "Normal",
+			            journal_transactions[TaxLine] <> ExcludedTaxLine
+			        )
+			    )
+		formatString: #,0;-#,0;-
+		displayFolder: P&L
+		lineageTag: 3f5f99e3-d9c9-466a-bd00-e57985b348c1
+
+	/// Amount sitting in the Year start journals for the line in context. Shows what the switch removes.
+	measure 'Year Start Amount' = CALCULATE ( SUM ( journal_transactions[Amount] ), journal_transactions[JournalType] = "Year start" )
+		formatString: #,0;-#,0;-
+		displayFolder: P&L
+		lineageTag: 7ddc4106-12e3-4556-924d-244730a62317
+
+	/// Income statement value for the date window chosen on the slicers. Wraps Base_PL_Actual and replaces the normal date filter with the window from MinDate to MaxDate (Period slicer: Month or YTD). Returns blank when there is no window. A number, costs negative. Use this one for charts. Same split as the main model: Base_PL_Actual has no window, PL_Actual adds it, FORMAT_PL_Actual formats it.
+	measure PL_Actual =
+			VAR MaxDate = [MaxDate]
+			VAR MinDate = [MinDate]
+			RETURN
+			    IF (
+			        OR ( ISBLANK ( MaxDate ), ISBLANK ( MinDate ) ),
+			        BLANK (),
+			        CALCULATE (
+			            [Base_PL_Actual],
+			            ALL ( Dates ),
+			            Dates[Date] >= MinDate,
+			            Dates[Date] <= MaxDate
+			        )
+			    )
+		formatString: #,0;-#,0;-
+		displayFolder: P&L
+		lineageTag: d4752a1c-49a5-4138-8108-dd45de247765
+
+	/// Display version of PL_Actual for the income statement matrix. The group row shows the group total; the group's own total line beneath (Kind = Group, repeats the group name) is blank, so the matrix drops it. Multiplies by DisplayMultiplier (-1 for cost categories) so costs read positive, formats as whole numbers with brackets for negatives. Returns text, so it cannot be charted or summed. Zero or blank in the window shows nothing, so empty lines drop out.
+	measure FORMAT_PL_Actual =
+			VAR IsGroupTotalLine =
+			    ISINSCOPE ( ChartOfAccounts[Line] )
+			        && SELECTEDVALUE ( ChartOfAccounts[Kind] ) = "Group"
+			VAR PL_Actual = [PL_Actual]
+			VAR DisplayMultiplier = MAX ( ChartOfAccounts[DisplayMultiplier] )
+			RETURN
+			    IF (
+			        NOT IsGroupTotalLine && PL_Actual <> BLANK (),
+			        FORMAT ( PL_Actual * DisplayMultiplier, "#,##0;(#,##0)" )
+			    )
+		lineageTag: 48bd2419-8575-4f7b-8026-95bcfc3e1f70
+
+	/// End of the reporting window: the last date selected in the date slicers (DatesSlicers). Ported from the main model without the 'Dates on a chart axis' scenario, which is not needed until there is a chart by date. Not the same as the MaxDate query in Power Query, which sets the range of the Dates table.
+	measure MaxDate = MAX ( DatesSlicers[Date] )
+		formatString: Short Date
+		lineageTag: 115a5234-e5c6-4e8a-881d-3c0a7ebdc110
+
+	/// Start of the reporting window. Period slicer = Month: the first date selected in the date slicers. YTD: the first day of the selected fiscal year. Defaults to Month when no Period is selected. Ported from the main model without the 'Dates on a chart axis' scenarios. Not the same as the MinDate query in Power Query.
+	measure MinDate =
+			VAR SelectedMinDate = MIN ( DatesSlicers[Date] )
+			VAR SelectedFiscalYear = SELECTEDVALUE ( DatesSlicers[FiscalYear] )
+			VAR MinFiscalYearDate =
+			    CALCULATE (
+			        MIN ( Dates[Date] ),
+			        ALL ( Dates ),
+			        Dates[FiscalYear] = SelectedFiscalYear
+			    )
+			VAR SelectedPeriodRef = SELECTEDVALUE ( Switch_Period[PeriodRef], "month" )
+			RETURN
+			    SWITCH (
+			        SelectedPeriodRef,
+			        "month", SelectedMinDate,
+			        "ytd", MinFiscalYearDate
+			    )
+		formatString: Short Date
+		lineageTag: 584dde1e-933e-4f11-956c-73e59bc90aee
+
+	/// Current slicer choice for the tax lines. Corrected (default) or Original.
+	measure 'Tax Setting' = SELECTEDVALUE ( Switch_Tax[Option], "Corrected" )
+		displayFolder: Switches
+		lineageTag: 5c0bb58e-4e60-472d-a0a4-63148e42215d
+
+	/// Signed budget amount (journal sign: revenue positive, costs negative) for the line in context, no date window. Budget_Facts is generated from prior-year same-month corrected actuals x 1.05.
+	measure Base_PL_Budget = SUM(Budget_Facts[Amount])
+		formatString: #,0;-#,0;-
+		displayFolder: Budget
+		lineageTag: f5a38f3e-ca35-4aed-b9da-5186a60674fc
+
+	/// Budget for the date window chosen on the slicers (same window as PL_Actual). A number, costs negative.
+	measure PL_Budget =
+			VAR MinD = [MinDate]
+			VAR MaxD = [MaxDate]
+			RETURN IF(OR(ISBLANK(MaxD), ISBLANK(MinD)), BLANK(), CALCULATE([Base_PL_Budget], ALL(Dates), Dates[Date] >= MinD, Dates[Date] <= MaxD))
+		formatString: #,0;-#,0;-
+		displayFolder: Budget
+		lineageTag: 42e943fb-005c-4f5f-b4fa-5c3615464986
+
+	/// Actual minus budget in journal sign, so positive is favourable for revenue and costs alike. Not multiplied by DisplayMultiplier.
+	measure PL_Variance = IF([PL_HasData], [PL_Actual] - [PL_Budget])
+		formatString: #,0;-#,0;-
+		displayFolder: Budget
+		lineageTag: c9f9f780-132b-4d6f-bea1-befe71504e6b
+
+	/// Variance as a share of the absolute budget. Blank when budget is zero.
+	measure PL_Variance_pct = VAR Pct = DIVIDE([PL_Variance], ABS([PL_Budget])) RETURN IF(NOT ISBLANK(Pct), Pct)
+		formatString: 0.0%;-0.0%;-
+		displayFolder: Budget
+		lineageTag: 866aee70-2e8f-4b11-883b-1d5a0323ba89
+
+	/// True when actual or budget is non-zero in the window. Use as the visual filter so empty lines drop out.
+	measure PL_HasData = NOT(ISBLANK([PL_Actual]) && ISBLANK([PL_Budget])) && (COALESCE([PL_Actual],0) <> 0 || COALESCE([PL_Budget],0) <> 0)
+		displayFolder: Budget
+		lineageTag: 48f02889-e2e6-45d6-a717-5e7def4dec11
+
+	/// Display version of PL_Budget for the matrix. Costs positive, brackets for negatives, group total line blank like FORMAT_PL_Actual.
+	measure FORMAT_PL_Budget =
+			VAR IsGroupTotalLine = ISINSCOPE(ChartOfAccounts[Line]) && SELECTEDVALUE(ChartOfAccounts[Kind]) = "Group"
+			VAR V = [PL_Budget]
+			VAR M = MAX(ChartOfAccounts[DisplayMultiplier])
+			RETURN IF(NOT IsGroupTotalLine && V <> BLANK(), FORMAT(V * M, "#,##0;(#,##0)"))
+		displayFolder: Budget
+		lineageTag: f56f545b-3c76-4801-848c-cf791ec76066
+
+	/// Display version of PL_Variance. Positive favourable, brackets adverse. Not multiplied by DisplayMultiplier.
+	measure FORMAT_PL_Variance =
+			VAR IsGroupTotalLine = ISINSCOPE(ChartOfAccounts[Line]) && SELECTEDVALUE(ChartOfAccounts[Kind]) = "Group"
+			VAR V = [PL_Variance]
+			RETURN IF(NOT IsGroupTotalLine && V <> BLANK(), FORMAT(V, "#,##0;(#,##0)"))
+		displayFolder: Budget
+		lineageTag: ac8e6e2d-9a48-4370-84e0-d5e9aebd4590
+
+	/// Display version of PL_Variance_pct. n/m when over 1000%.
+	measure FORMAT_PL_Variance_pct =
+			VAR IsGroupTotalLine = ISINSCOPE(ChartOfAccounts[Line]) && SELECTEDVALUE(ChartOfAccounts[Kind]) = "Group"
+			VAR P = [PL_Variance_pct]
+			RETURN IF(NOT IsGroupTotalLine && P <> BLANK(), IF(ABS(P) > 10, "n/m", FORMAT(P, "0.0%;(0.0%)")))
+		displayFolder: Budget
+		lineageTag: 6b181db5-614c-4aa5-87cb-1c4c60fceb35
+
+	/// Link size for the Sankey, actual. The value of the target node (group total or line), costs sign-flipped so they are positive. Non-positive values return blank so the link is dropped (a Sankey cannot draw negative flows). Use one row of Sankey_Flows per link.
+	measure Sankey_Actual =
+			VAR G = MAX(Sankey_Flows[ValueGroup])
+			VAR L = MAX(Sankey_Flows[ValueLine])
+			VAR S = MAX(Sankey_Flows[Sign])
+			VAR V = IF(L = "", CALCULATE([PL_Actual], ChartOfAccounts[Group] = G), CALCULATE([PL_Actual], ChartOfAccounts[Group] = G, ChartOfAccounts[Line] = L)) * S
+			RETURN IF(V > 0, V)
+		formatString: #,0
+		displayFolder: Sankey
+		lineageTag: 7023af27-36a2-48a5-857b-e16cc9a002d9
+
+	/// Link size for the Sankey, budget. Same logic as Sankey_Actual on PL_Budget.
+	measure Sankey_Budget =
+			VAR G = MAX(Sankey_Flows[ValueGroup])
+			VAR L = MAX(Sankey_Flows[ValueLine])
+			VAR S = MAX(Sankey_Flows[Sign])
+			VAR V = IF(L = "", CALCULATE([PL_Budget], ChartOfAccounts[Group] = G), CALCULATE([PL_Budget], ChartOfAccounts[Group] = G, ChartOfAccounts[Line] = L)) * S
+			RETURN IF(V > 0, V)
+		formatString: #,0
+		displayFolder: Sankey
+		lineageTag: 1482e5fe-9759-40ff-a1eb-77acfd02806a
+
+	/// Actual minus budget on the link, in positive-flow terms (not the favourable/adverse sign used in PL_Variance). Blank when either side is blank.
+	measure Sankey_Variance =
+			VAR A = [Sankey_Actual]
+			VAR B = [Sankey_Budget]
+			RETURN IF(NOT ISBLANK(A) && NOT ISBLANK(B), A - B)
+		formatString: #,0;(#,0)
+		displayFolder: Sankey
+		lineageTag: e51b8315-b5b4-4fc9-a58e-3b1c97bf73d9
+
+	/// Value of the metric picked on the Metric slicer for whatever months are in filter context. Costs positive. Base for the monthly chart measures; no date window.
+	measure Chart_Metric =
+			VAR M = SELECTEDVALUE(Switch_Metric[Metric], "Sales")
+			VAR Raw =
+			    SWITCH(
+			        M,
+			        "Sales", CALCULATE([Base_PL_Actual], ChartOfAccounts[Group] = "Revenue"),
+			        "Gross Profit", CALCULATE([Base_PL_Actual], ChartOfAccounts[Group] = "Gross Profits"),
+			        "Overheads", CALCULATE([Base_PL_Actual], ChartOfAccounts[Group] = "Operating Expenses"),
+			        "Total Expenses", CALCULATE([Base_PL_Actual], ChartOfAccounts[Group] IN {"Cost of Goods Sold", "Operating Expenses", "Depreciation & Ammortization", "Interest", "Tax"}),
+			        "Profit after Tax", CALCULATE([Base_PL_Actual], ChartOfAccounts[Group] = "Profit After Tax")
+			    )
+			VAR Mult = IF(M IN {"Overheads", "Total Expenses"}, -1, 1)
+			RETURN IF(ISBLANK(Raw), BLANK(), Raw * Mult)
+		formatString: #,0;-#,0;-
+		isHidden
+		displayFolder: Monthly chart
+		lineageTag: a999d81c-a6ec-4789-a01b-d9ad08af7f34
+
+	/// Selected metric for the fiscal year chosen on the FiscalYear slicer, by month on the axis. Ignores the Period/Month window used by PL_Actual.
+	measure Chart_Actual =
+			VAR Y = SELECTEDVALUE(DatesSlicers[FiscalYear])
+			RETURN IF(NOT ISBLANK(Y), CALCULATE([Chart_Metric], Dates[FiscalYear] = Y))
+		formatString: #,0;-#,0;-
+		displayFolder: Monthly chart
+		lineageTag: 3839c4aa-2b38-4ccc-8dcc-7e99f50ca023
+
+	/// Same metric for the prior fiscal year, same month.
+	measure Chart_PY =
+			VAR Y = SELECTEDVALUE(DatesSlicers[FiscalYear])
+			RETURN IF(NOT ISBLANK(Y), CALCULATE([Chart_Metric], Dates[FiscalYear] = Y - 1))
+		formatString: #,0;-#,0;-
+		displayFolder: Monthly chart
+		lineageTag: d0a84a66-61fc-430f-ae90-a058d70c06f9
+
+	/// Actual minus prior year in the same units as the chart (costs positive), so a bar above zero means the number is bigger.
+	measure Chart_Variance =
+			VAR A = [Chart_Actual]
+			VAR P = [Chart_PY]
+			RETURN IF(NOT ISBLANK(A) && NOT ISBLANK(P), A - P)
+		formatString: #,0;(#,0);-
+		displayFolder: Monthly chart
+		lineageTag: 3f14653f-a950-40cf-a459-de97953efddb
+
+	/// 1 when bigger is better (Sales, Gross Profit, Profit after Tax), -1 for cost metrics. Multiply Chart_Variance by this to get favourable (positive) or adverse (negative) for the bar colour.
+	measure Chart_Direction = IF(SELECTEDVALUE(Switch_Metric[Metric], "Sales") IN {"Overheads", "Total Expenses"}, -1, 1)
+		formatString: 0
+		displayFolder: Monthly chart
+		lineageTag: c7a0f765-4371-40fe-8490-e655bb9005d6
+
+	/// Year variance (Chart_Variance) as a share of the absolute prior-year figure. For the KPI cards. Uses the whole of each year, so a part-year (for example FY2025, which ends in February) is compared with a full prior year.
+	measure Chart_Variance_pct = DIVIDE([Chart_Variance], ABS([Chart_PY]))
+		formatString: 0.0%;-0.0%;-
+		displayFolder: Monthly chart
+		lineageTag: 193e4148-4ab4-4b23-b14c-ca04a267f4c1
+
+	/// Variance with the sign flipped for cost metrics: positive = favourable, negative = adverse. Use for card colour rules.
+	measure Chart_Favourable = [Chart_Variance] * [Chart_Direction]
+		formatString: #,0;(#,0);-
+		displayFolder: Monthly chart
+		lineageTag: 3eb07f48-8bad-4e90-9c7c-41abf3712a48
+
+	/// Actual minus budget for the group on the selected bridge step, in journal sign (positive = helps profit after tax). The six steps add up to the PAT variance. Blank when there is no budget for the window (budget exists FY2022 to FY2024 only), so the bridge empties instead of showing actuals as variance.
+	measure Bridge_Variance =
+			VAR G = SELECTEDVALUE(Bridge_Steps[Group])
+			VAR B = CALCULATE([PL_Budget], ChartOfAccounts[Group] = G)
+			RETURN IF(ISBLANK(B), BLANK(), CALCULATE([PL_Variance], ChartOfAccounts[Group] = G))
+		formatString: #,0;(#,0);-
+		displayFolder: Budget
+		lineageTag: 6d360093-ac38-4a69-961f-89a3a7f5eb09
+
+	/// Numeric variance for icons and conditional formatting. Same as PL_Variance (journal sign, so positive = favourable for revenue and costs alike) but blank on the group-total line under each group, so no stray row appears in the matrix. Not text, so icon rules can use it.
+	measure PL_Variance_Fav =
+			VAR IsGroupTotalLine = ISINSCOPE(ChartOfAccounts[Line]) && SELECTEDVALUE(ChartOfAccounts[Kind]) = "Group"
+			RETURN IF(NOT IsGroupTotalLine, [PL_Variance])
+		formatString: #,0;-#,0;-
+		displayFolder: Budget
+		lineageTag: ddbbf57a-f4e1-4274-a18b-f8ccb757acfd
+
+	/// Numeric variance % for icons and conditional formatting. Same as PL_Variance_pct (positive = favourable) but blank on the group-total line under each group, which removes the stray % row from the matrix.
+	measure PL_Variance_pct_Fav =
+			VAR IsGroupTotalLine = ISINSCOPE(ChartOfAccounts[Line]) && SELECTEDVALUE(ChartOfAccounts[Kind]) = "Group"
+			RETURN IF(NOT IsGroupTotalLine, [PL_Variance_pct])
+		formatString: 0.0%;-0.0%;-
+		displayFolder: Budget
+		lineageTag: edce5971-e304-49ec-a475-f4ce3aabbec0
+
+	/// Numeric measure for an icon-only column in the matrix. Same as PL_Variance_Fav (positive = favourable, blank on group-total lines) but formatted ;;; so the number prints as nothing and only the conditional-formatting icon shows. Put icon rules on this column; use FORMAT_PL_Variance for the visible number.
+	measure PL_Variance_Icon = [PL_Variance_Fav]
+		formatString: ;;;
+		displayFolder: Budget
+		lineageTag: 894670bb-1ff3-400d-a723-1df826e80546
+
+	/// Font colour for variance columns, driven by the sign of PL_Variance_Fav so it matches the icons. Light green #86EFAC when favourable (above 0), light red #FF8F8F when adverse (below 0), blank otherwise (default font colour). Lighter than the chart fills (#16A34A / #DC2626) because text on the dark background needs more contrast than a filled bar, and bold subtotal rows look darker. Use with Format > Cell elements > Font colour > fx > Format style 'Field value', Apply to 'Values and totals' (group rows are subtotals). Works for both the variance and the variance % columns.
+	measure PL_Variance_Colour =
+			VAR V = [PL_Variance_Fav]
+			RETURN SWITCH(TRUE(), ISBLANK(V), BLANK(), V > 0, "#86EFAC", V < 0, "#FF8F8F", BLANK())
+		displayFolder: Budget
+		lineageTag: 366077fb-7c79-4a50-9647-7d41f92fa888
+
+	/// Selected view on the waterfall tab: Annual or 12 months.
+	measure WF_View = SELECTEDVALUE ( Switch_View[Option], "Annual" )
+		displayFolder: Waterfall
+		lineageTag: dad10e0e-6942-4a4f-a07f-ade91df4235d
+
+	/// Annual: whole selected fiscal year (Period slicer is irrelevant). 12 months: per month, honouring Period (Month = that month, YTD = cumulative to that month).
+	measure WF_Actual =
+			IF (
+			    [WF_View] = "Annual",
+			    CALCULATE ( [PL_Actual], REMOVEFILTERS ( DatesSlicers[Month], DatesSlicers[Period] ) ),
+			    [PL_Actual]
+			)
+		formatString: #,##0
+		displayFolder: Waterfall
+		lineageTag: f32e3c09-a687-451c-984c-456300d3c78b
+
+	/// Budget counterpart of WF_Actual.
+	measure WF_Budget =
+			IF (
+			    [WF_View] = "Annual",
+			    CALCULATE ( [PL_Budget], REMOVEFILTERS ( DatesSlicers[Month], DatesSlicers[Period] ) ),
+			    [PL_Budget]
+			)
+		formatString: #,##0
+		displayFolder: Waterfall
+		lineageTag: 8fbff402-ed33-4542-a325-86fc2bd0845a
+
+	/// Actual minus budget in journal sign, so positive is favourable for revenue and costs alike.
+	measure WF_Variance =
+			VAR A = [WF_Actual]
+			VAR B = [WF_Budget]
+			RETURN
+			    IF ( COALESCE ( A, 0 ) <> 0 || COALESCE ( B, 0 ) <> 0, A - B )
+		formatString: #,##0
+		displayFolder: Waterfall
+		lineageTag: cb119cda-d573-4324-9d55-4b07eaa7f906
+
+	/// Variance divided by absolute budget.
+	measure WF_Variance_pct =
+			VAR Pct = DIVIDE ( [WF_Variance], ABS ( [WF_Budget] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Pct ), Pct )
+		formatString: 0.0%
+		displayFolder: Waterfall
+		lineageTag: f9c3fdd8-0a09-45cd-9efd-ba36b4470180
+
+	/// Dynamic page title for the waterfall tab: Income Statement, the selected fiscal year and the selected view.
+	measure WF_Title =
+			VAR Y = SELECTEDVALUE ( DatesSlicers[FiscalYear] )
+			VAR V = IF ( [WF_View] = "Annual", "Annual Results", "12 Month View" )
+			RETURN
+			    "Income Statement " & COALESCE ( FORMAT ( Y, "0" ), "(select a year)" ) & " - " & V
+		displayFolder: Waterfall
+		lineageTag: 205e0e42-241c-4879-b2c7-668e6b25707b
+
+	/// SVG lollipop for variance % to budget (matrix image column). Zero line in the middle, stem and dot to the variance % capped at plus or minus 100%. Light green when favourable, light red when adverse. Built on PL_Variance_pct_Fav so the group-total line rule is the same as the icon and colour measures.
+	measure PL_Variance_Lollipop =
+			VAR P = [PL_Variance_pct_Fav]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( P ),
+			        VAR C = MAX ( -1, MIN ( 1, P ) )
+			        VAR X = ROUND ( 200 + C * 180, 0 )
+			        VAR Col = IF ( P >= 0, "rgb(134,239,172)", "rgb(255,143,143)" )
+			        RETURN
+			            "data:image/svg+xml;utf8,"
+			                & "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='24' viewBox='0 0 400 24'>"
+			                & "<line x1='200' y1='2' x2='200' y2='22' stroke='rgb(138,138,138)' stroke-width='2'/>"
+			                & "<line x1='200' y1='12' x2='" & X & "' y2='12' stroke='" & Col & "' stroke-width='3'/>"
+			                & "<circle cx='" & X & "' cy='12' r='7' fill='rgb(36,36,36)' stroke='" & Col & "' stroke-width='3'/>"
+			                & "</svg>"
+			    )
+		displayFolder: Budget
+		lineageTag: c3624720-35ac-4256-850a-af8468216082
+		dataCategory: ImageUrl
+
+	/// Dynamic heading for the budget_vs_actual page: the selected fiscal year and what the Period and Month slicers mean (full year, a month or month range, or year to date to a month).
+	measure BvA_Title =
+			VAR Y = SELECTEDVALUE ( DatesSlicers[FiscalYear] )
+			VAR NM = COUNTROWS ( VALUES ( DatesSlicers[Month] ) )
+			VAR P = SELECTEDVALUE ( Switch_Period[PeriodRef], "month" )
+			VAR MinP = MIN ( DatesSlicers[Period] )
+			VAR MaxP = MAX ( DatesSlicers[Period] )
+			VAR FirstM = LOOKUPVALUE ( DatesSlicers[Month], DatesSlicers[Period], MinP )
+			VAR LastM = LOOKUPVALUE ( DatesSlicers[Month], DatesSlicers[Period], MaxP )
+			VAR PeriodText = SWITCH ( TRUE (), NM >= 12, "Full year", P = "ytd", "YTD to " & LastM, NM = 1, FirstM, FirstM & " to " & LastM )
+			-- Cards always centre their text, so pad the shorter texts with non-breaking spaces (trailing) so every heading is about the same width and starts in the same place
+			VAR Pad = REPT ( UNICHAR ( 160 ), MAX ( 0, ( 10 - LEN ( PeriodText ) ) * 2 ) )
+			RETURN "Budget vs Actual " & COALESCE ( FORMAT ( Y, "0" ), "(select a year)" ) & " - " & PeriodText & Pad
+		displayFolder: Budget
+		lineageTag: 42580be8-647f-4adc-aba2-07e90ad913eb
+
+	column Placeholder
+		lineageTag: af7a971d-515d-4959-9ffe-a89f6c4c221e
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", 1 )
+

@@ -1,0 +1,113 @@
+TAX ACCRUAL QUERIES FOR THE INCOME STATEMENT PROJECT  (26 Nov 2026)
+===================================================================
+Create these four queries in the Power Query editor, IN THIS ORDER, each as:
+  Home > New Source > Blank Query > Advanced Editor > replace everything > Done > rename the query.
+Then for EACH of the four: right-click the query in the Queries list and UNTICK "Enable load"
+(they are helpers; only journal_transactions should load).
+After that, append Journals_TaxCharge to journal_transactions (see the end of this file).
+
+Why four queries, and why a copy of the journals?
+Journals_TaxCharge is appended INTO journal_transactions. If it also read journal_transactions it would
+refer to itself (a circular reference). So the tax calculation reads Journals_Source, an untouched copy of
+the same Excel table, exactly as the main model does ("built from the same journals as the Journals
+table before the append").
+
+
+-------------------------------------------------------------------
+QUERY 1 of 4 - name it:  Journals_Source
+-------------------------------------------------------------------
+let
+    Source = Excel.Workbook(File.Contents("C:\Users\craig\OneDrive - Bristol Accounts\Power BI\Case Studies\Income Statement\Accounts.xlsx"), null, true),
+    journal_transactions_Table = Source{[Item="journal_transactions",Kind="Table"]}[Data],
+    #"Changed Type" = Table.TransformColumnTypes(journal_transactions_Table,{{"Transaction Date", type date}, {"JournalEntryTransID", Int64.Type}, {"JournalEntryID", Int64.Type}, {"AccountID", Int64.Type}, {"Debit", type number}, {"Credit", type number}}),
+    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Transaction Date", "JournalEntryTransID", "JournalEntryID", "AccountID", "Debit", "Credit"})
+in
+    #"Removed Other Columns"
+
+
+-------------------------------------------------------------------
+QUERY 2 of 4 - name it:  Tax_Rates
+-------------------------------------------------------------------
+let
+    // Edit here to change rates. The rate in force at the end of each month is used (same as the main model).
+    // 19% to 31 Mar 2023, 25% from 1 Apr 2023 (UK main rate as understood; not accountant-checked).
+    Source = #table(
+        type table [StartDate = date, Rate = number],
+        {
+            {#date(2020, 1, 1), 0.19},
+            {#date(2023, 4, 1), 0.25}
+        }
+    ),
+    Sorted = Table.Sort(Source, {{"StartDate", Order.Ascending}})
+in
+    Sorted
+
+
+-------------------------------------------------------------------
+QUERY 3 of 4 - name it:  Tax_Monthly
+-------------------------------------------------------------------
+let
+    // 1. Which accounts make up Profit Before Tax: the ranges of category 15 in chart 1 (sage_category)
+    PbtRanges = Table.SelectRows(sage_category, each [CHART] = 1 and [CATEGORY] = 15),
+    PbtRangeList = List.Buffer(List.Zip({PbtRanges[LOW], PbtRanges[HIGH]})),
+    AllAccounts = Table.Distinct(Table.SelectColumns(Journals_Source, {"AccountID"})),
+    PbtAccounts = Table.SelectRows(
+        AllAccounts,
+        each List.AnyTrue(List.Transform(PbtRangeList, (r) => [AccountID] >= r{0} and [AccountID] <= r{1}))
+    ),
+
+    // 2. Leave out the Year start entries (same rule as JournalType in the model:
+    //    dated 1 January with total debits of 1,000,000 or more)
+    JanFirst = Table.SelectRows(Journals_Source, each Date.Month([Transaction Date]) = 1 and Date.Day([Transaction Date]) = 1),
+    EntryTotals = Table.Group(JanFirst, {"JournalEntryID"}, {{"EntryDebit", each List.Sum([Debit]), type number}}),
+    YearStartIDs = List.Buffer(Table.SelectRows(EntryTotals, each [EntryDebit] >= 1000000)[JournalEntryID]),
+    NotYearStart = Table.SelectRows(Journals_Source, each not List.Contains(YearStartIDs, [JournalEntryID])),
+
+    // 3. Keep only the Profit Before Tax lines (inner join on account)
+    Joined = Table.NestedJoin(NotYearStart, {"AccountID"}, PbtAccounts, {"AccountID"}, "P", JoinKind.Inner),
+    PbtLines = Table.RemoveColumns(Joined, {"P"}),
+
+    // 4. Profit before tax by month end (credit less debit, so profit is positive)
+    WithMonth = Table.AddColumn(PbtLines, "MonthEnd", each Date.EndOfMonth([Transaction Date]), type date),
+    WithAmount = Table.AddColumn(WithMonth, "Amount", each [Credit] - [Debit], type number),
+    Monthly = Table.Group(WithAmount, {"MonthEnd"}, {{"ProfitBeforeTax", each Number.Round(List.Sum([Amount]), 2), type number}}),
+
+    // 5. Rate in force at month end, and the tax (a loss month gives a credit)
+    WithRate = Table.AddColumn(Monthly, "Rate", (m) => List.Last(Table.SelectRows(Tax_Rates, (r) => r[StartDate] <= m[MonthEnd])[Rate], 0), type number),
+    WithTax = Table.AddColumn(WithRate, "Tax", each Number.Round([ProfitBeforeTax] * [Rate], 2), type number),
+
+    // 6. Months with nothing to tax (rounding noise) are dropped
+    NonZero = Table.SelectRows(WithTax, each [Tax] <> 0),
+    Sorted = Table.Sort(NonZero, {{"MonthEnd", Order.Ascending}})
+in
+    Sorted
+
+
+-------------------------------------------------------------------
+QUERY 4 of 4 - name it:  Journals_TaxCharge
+-------------------------------------------------------------------
+let
+    // The tax account is the one in category 16 of chart 1 (account 623)
+    TaxAccountID = Table.SelectRows(sage_category, each [CHART] = 1 and [CATEGORY] = 16){0}[LOW],
+
+    Source = Tax_Monthly,
+    // New IDs well above the source IDs (source max JournalEntryID 205,110 and TransID 5,565,342)
+    EntryID = Table.AddColumn(Source, "JournalEntryID", each 9000000 + Date.Year([MonthEnd]) * 100 + Date.Month([MonthEnd]), Int64.Type),
+    TransID = Table.AddColumn(EntryID, "JournalEntryTransID", each 90000000 + Date.Year([MonthEnd]) * 100 + Date.Month([MonthEnd]), Int64.Type),
+    Account = Table.AddColumn(TransID, "AccountID", each TaxAccountID, Int64.Type),
+    Debit = Table.AddColumn(Account, "Debit", each if [Tax] > 0 then [Tax] else 0, type number),
+    Credit = Table.AddColumn(Debit, "Credit", each if [Tax] < 0 then -[Tax] else 0, type number),
+    Dated = Table.RenameColumns(Credit, {{"MonthEnd", "Transaction Date"}}),
+    Result = Table.SelectColumns(Dated, {"Transaction Date", "JournalEntryTransID", "JournalEntryID", "AccountID", "Debit", "Credit"})
+in
+    Result
+
+
+-------------------------------------------------------------------
+THEN: APPEND TO journal_transactions
+-------------------------------------------------------------------
+Click journal_transactions in the Queries list, then Home > Append Queries (the plain one, not
+"Append Queries as New") > choose "Journals_TaxCharge" > OK.
+It adds ONE new last step. The formula bar for that step should read:
+    = Table.Combine({#"Removed Other Columns", Journals_TaxCharge})
+Do NOT click Close & Apply until the checks in the chat are done.

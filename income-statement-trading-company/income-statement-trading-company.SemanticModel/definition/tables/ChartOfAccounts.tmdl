@@ -1,0 +1,105 @@
+/// Report lines. Group lines are LineID 1-<category> from sage_goup titles. Detail lines are 1-<category>-<sort order> for categories with more than one name in sage_category. Details sort before their group total.
+table ChartOfAccounts
+	lineageTag: e49940e8-2180-4f94-9ac7-f6d70790495d
+
+	column LineID
+		lineageTag: b7faafd8-e8a5-4581-8336-8dae05bd4cdc
+		isNameInferred
+		sourceColumn: [LineID]
+
+	column CategoryID
+		lineageTag: 835d08c8-8d9e-42e8-b567-850a33eed718
+		isNameInferred
+		sourceColumn: [CategoryID]
+
+	column Line
+		lineageTag: b15b33cd-043c-41ec-ade0-87a239fb2303
+		isNameInferred
+		sourceColumn: [Line]
+		sortByColumn: LineOrder
+
+	column Kind
+		lineageTag: 1600ffde-3950-4200-bce2-ec2ee312ced8
+		isNameInferred
+		sourceColumn: [Kind]
+		sortByColumn: Level
+
+	column LineOrder
+		lineageTag: 8e50e332-de0d-4288-980a-456e25bc1421
+		isNameInferred
+		sourceColumn: [LineOrder]
+
+	column Group
+		lineageTag: d30124e9-86ee-479a-b054-080fefb45bb2
+		isNameInferred
+		sourceColumn: [Group]
+		sortByColumn: CategoryID
+
+	column Level
+		lineageTag: 4b7153ac-2594-4107-a6b9-25aa65f5731e
+		isNameInferred
+		sourceColumn: [Level]
+
+	/// -1 for cost categories (COGS, Operating Expenses, D&A, Interest, Tax) so costs read as positive numbers in the matrix; 1 otherwise. Same idea as the main model's DisplayMultiplier.
+	column DisplayMultiplier = IF(ChartOfAccounts[CategoryID] IN {3, 7, 10, 13, 16}, -1, 1)
+		dataType: int64
+		isHidden
+		lineageTag: ddab4a53-d37b-4514-a584-b95986c03366
+		summarizeBy: none
+
+	partition ChartOfAccounts = calculated
+		mode: import
+		source =
+				VAR Multi =
+				    FILTER (
+				        SUMMARIZE ( sage_category, sage_category[CHART], sage_category[CATEGORY] ),
+				        CALCULATE ( DISTINCTCOUNT ( sage_category[NAME] ) ) > 1
+				    )
+				VAR Groups =
+				    SELECTCOLUMNS (
+				        sage_goup,
+				        "LineID", sage_goup[CHART] & "-" & sage_goup[CATEGORY],
+				        "CategoryID", sage_goup[CATEGORY],
+				        "Line", sage_goup[TITLE],
+				        "Kind", "Group",
+				        "LineOrder", sage_goup[CATEGORY] * 100 + 99
+				    )
+				-- Detail names with the 'Sales - ' / 'COGS - ' prefix removed (still may repeat across groups)
+				VAR DetailBase =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            SUMMARIZE ( sage_category, sage_category[CHART], sage_category[CATEGORY], sage_category[NAME], sage_category[SORT_ORDER] ),
+				            sage_category[CATEGORY] IN SELECTCOLUMNS ( Multi, "c", sage_category[CATEGORY] )
+				        ),
+				        "LineID", sage_category[CHART] & "-" & sage_category[CATEGORY] & "-" & sage_category[SORT_ORDER],
+				        "CategoryID", sage_category[CATEGORY],
+				        "Name", SUBSTITUTE ( SUBSTITUTE ( sage_category[NAME], "Sales - ", "" ), "COGS - ", "" ),
+				        "LineOrder", sage_category[CATEGORY] * 100 + sage_category[SORT_ORDER]
+				    )
+				-- Duplicate names: the later group gets one invisible zero-width space (character 8203) per earlier group using the same name
+				VAR DetailUnique =
+				    ADDCOLUMNS (
+				        DetailBase,
+				        "Line",
+				            [Name]
+				                & REPT (
+				                    UNICHAR ( 8203 ),
+				                    COUNTROWS ( FILTER ( DetailBase, [Name] = EARLIER ( [Name] ) && [CategoryID] < EARLIER ( [CategoryID] ) ) )
+				                )
+				    )
+				VAR Details =
+				    SELECTCOLUMNS (
+				        DetailUnique,
+				        "LineID", [LineID],
+				        "CategoryID", [CategoryID],
+				        "Line", [Line],
+				        "Kind", "Detail",
+				        "LineOrder", [LineOrder]
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        UNION ( Groups, Details ),
+				        "Group", LOOKUPVALUE ( sage_goup[TITLE], sage_goup[CATEGORY], [CategoryID] ),
+				        "Level", IF ( [Kind] = "Group", 1, 2 )
+				    )
+

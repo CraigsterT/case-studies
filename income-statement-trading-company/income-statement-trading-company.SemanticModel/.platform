@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Income Statement - Trading Company"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "62440d62-98e8-4fd3-9f31-84f51d2ceb77"
+  }
+}

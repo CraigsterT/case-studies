@@ -1,0 +1,65 @@
+/// Generated budget: prior-year same-month corrected actuals x (1 + growth), by P&L account, FY2022-FY2024. Journal sign. Growth 5% set in VAR Growth.
+table Budget_Facts
+	lineageTag: c95510cd-fc73-4572-96b3-08e9cc4ea015
+
+	column Version
+		isHidden
+		lineageTag: 9bc81f71-278a-4aa5-b592-46dc04086294
+		isNameInferred
+		sourceColumn: [Version]
+
+	column Date
+		lineageTag: 10122d39-24e2-4f0e-93b0-921f4e63310c
+		isNameInferred
+		sourceColumn: [Date]
+
+	column AccountID
+		lineageTag: 24d11e13-15d9-4a9f-a492-2d626d7dad05
+		isNameInferred
+		sourceColumn: [AccountID]
+
+	column Amount
+		isHidden
+		lineageTag: 16ab719b-50b5-44c4-a88e-7f30dd8ef53d
+		isNameInferred
+		sourceColumn: [Amount]
+
+	column OriginalAmount
+		isHidden
+		lineageTag: dc5b5e7d-7cab-4f78-a20d-b6ba7af0bb3c
+		isNameInferred
+		sourceColumn: [OriginalAmount]
+
+	partition Budget_Facts = calculated
+		mode: import
+		source =
+				VAR Growth = 0.05
+				VAR FirstBudgetYear = 2022
+				VAR LastBudgetYear = 2024
+				VAR PLAccounts = DISTINCT(BridgeAccounts[AccountID])
+				VAR Src =
+				    FILTER(
+				        journal_transactions,
+				        journal_transactions[JournalType] = "Normal"
+				            && journal_transactions[TaxLine] <> "Original tax"
+				            && journal_transactions[AccountID] IN PLAccounts
+				    )
+				VAR Base =
+				    ADDCOLUMNS(
+				        SUMMARIZE(Src, journal_transactions[AccountID], Dates[CalendarYear], Dates[Period]),
+				        "PriorMonthEnd", CALCULATE(MAX(Dates[Date])),
+				        "Amt", CALCULATE(SUM(journal_transactions[Amount]), journal_transactions[JournalType] = "Normal", journal_transactions[TaxLine] <> "Original tax")
+				    )
+				RETURN
+				SELECTCOLUMNS(
+				    FILTER(
+				        ADDCOLUMNS(Base, "BudgetDate", EOMONTH([PriorMonthEnd], 12)),
+				        YEAR([BudgetDate]) >= FirstBudgetYear && YEAR([BudgetDate]) <= LastBudgetYear && [Amt] <> 0
+				    ),
+				    "Version", "Budget",
+				    "Date", [BudgetDate],
+				    "AccountID", journal_transactions[AccountID],
+				    "Amount", ROUND([Amt] * (1 + Growth), 2),
+				    "OriginalAmount", [Amt]
+				)
+

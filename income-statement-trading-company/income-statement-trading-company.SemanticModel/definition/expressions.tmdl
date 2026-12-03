@@ -1,0 +1,239 @@
+expression RefreshDate =
+		let
+		    DateToday = Date.From(DateTimeZone.UtcNow())
+		in
+		    DateToday
+	lineageTag: 540cb8f8-5c5f-4027-96fc-652bddb14533
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+
+expression YearEndMonth =
+		let
+		    YearEndMonth = 12
+		in
+		    YearEndMonth
+	lineageTag: c9e524d0-3ae2-4278-99f8-5559cd34decf
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression YearsForward =
+		let
+		    YearsForward = 2
+		in
+		    YearsForward
+	lineageTag: 35aa830d-eb8c-4bc7-8a9d-d7d2e35e2ca7
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression YearsBack =
+		let
+		    YearsBack = 5
+		in
+		    YearsBack
+	lineageTag: 5cc87e13-adea-4a44-8c03-4d5a86d4d71a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression FiscalYear = ```
+		let
+		    Source = 
+		        Number.RoundDown (
+		            ( 12 * Date.Year(RefreshDate) + Date.Month(RefreshDate) + 11 - YearEndMonth ) / 12
+		        )
+		in
+		    Source
+		```
+	lineageTag: fbe6b92c-6c5b-4c53-9da6-f6b3f6d51090
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression MinDate = ```
+		let
+		    Source = 
+		        Date.From ( 
+		            Text.From ( 
+		                Number.RoundDown ( 
+		                    (YearEndMonth - 11 + 12 * ( FiscalYear - YearsBack - 1)) / 12
+		                )
+		            ) 
+		            & "-" & 
+		            Text.PadStart ( 
+		                Text.From ( 
+		                    Number.Mod(
+		                        (YearEndMonth - 11 + 12 * ( FiscalYear - YearsBack)),
+		                        12
+		                    ) 
+		                ),
+		                2,
+		                "0" 
+		            ) 
+		            & "-" & 
+		            "01" 
+		        )
+		in
+		    Source
+		```
+	lineageTag: 7b6ad950-e94f-4dca-8d04-27d486f5801b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+
+expression MaxDate = ```
+		let
+		    Source = 
+		        Date.AddDays ( 
+		            Date.From ( 
+		                Text.From ( 
+		                    Number.RoundDown( 
+		                        (YearEndMonth - 11 + 12 * ( FiscalYear + YearsForward + 1)) / 12
+		                    )
+		                ) 
+		                & "-" & 
+		                Text.PadStart ( 
+		                    Text.From ( 
+		                        Number.Mod (
+		                            (YearEndMonth - 11 + 12 * ( FiscalYear + YearsForward + 1)),
+		                            12
+		                        ) 
+		                    ),
+		                    2,
+		                    "0" 
+		                ) 
+		                & "-" & 
+		                "01" 
+		            ), 
+		            -1
+		        )
+		in
+		    Source
+		```
+	lineageTag: 3762c21d-3027-4460-a3aa-7aecdf85a30d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+
+expression Date_OpeningBalance =
+		let
+		    Source = Date.AddDays(MinDate, -1 )
+		in
+		    Source
+	lineageTag: 40afe5b3-55ee-4360-a67d-52aeb96ca75c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+
+expression Journals_Source =
+		let
+		    Source = Excel.Workbook(File.Contents(DataFolder & "Accounts.xlsx"), null, true),
+		    journal_transactions_Table = Source{[Item="journal_transactions",Kind="Table"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(journal_transactions_Table,{{"Transaction Date", type date}, {"JournalEntryTransID", Int64.Type}, {"JournalEntryID", Int64.Type}, {"AccountID", Int64.Type}, {"Debit", type number}, {"Credit", type number}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Transaction Date", "JournalEntryTransID", "JournalEntryID", "AccountID", "Debit", "Credit"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: 15ef1251-f226-40b2-8341-d0bb8ccfe6e3
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Tax_Rates =
+		let
+		    // Edit here to change rates. The rate in force at the end of each month is used (same as the main model).
+		    // 19% to 31 Mar 2023, 25% from 1 Apr 2023 (UK main rate as understood; not accountant-checked).
+		    Source = #table(
+		        type table [StartDate = date, Rate = number],
+		        {
+		            {#date(2020, 1, 1), 0.19},
+		            {#date(2023, 4, 1), 0.25}
+		        }
+		    ),
+		    Sorted = Table.Sort(Source, {{"StartDate", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 40ced1e9-6a16-4755-8947-1e1140591251
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Tax_Monthly =
+		let
+		    // 1. Which accounts make up Profit Before Tax: the ranges of category 15 in chart 1 (sage_category)
+		    PbtRanges = Table.SelectRows(sage_category, each [CHART] = 1 and [CATEGORY] = 15),
+		    PbtRangeList = List.Buffer(List.Zip({PbtRanges[LOW], PbtRanges[HIGH]})),
+		    AllAccounts = Table.Distinct(Table.SelectColumns(Journals_Source, {"AccountID"})),
+		    PbtAccounts = Table.SelectRows(
+		        AllAccounts,
+		        each List.AnyTrue(List.Transform(PbtRangeList, (r) => [AccountID] >= r{0} and [AccountID] <= r{1}))
+		    ),
+		
+		    // 2. Leave out the Year start entries (same rule as JournalType in the model:
+		    //    dated 1 January with total debits of 1,000,000 or more)
+		    JanFirst = Table.SelectRows(Journals_Source, each Date.Month([Transaction Date]) = 1 and Date.Day([Transaction Date]) = 1),
+		    EntryTotals = Table.Group(JanFirst, {"JournalEntryID"}, {{"EntryDebit", each List.Sum([Debit]), type number}}),
+		    YearStartIDs = List.Buffer(Table.SelectRows(EntryTotals, each [EntryDebit] >= 1000000)[JournalEntryID]),
+		    NotYearStart = Table.SelectRows(Journals_Source, each not List.Contains(YearStartIDs, [JournalEntryID])),
+		
+		    // 3. Keep only the Profit Before Tax lines (inner join on account)
+		    Joined = Table.NestedJoin(NotYearStart, {"AccountID"}, PbtAccounts, {"AccountID"}, "P", JoinKind.Inner),
+		    PbtLines = Table.RemoveColumns(Joined, {"P"}),
+		
+		    // 4. Profit before tax by month end (credit less debit, so profit is positive)
+		    WithMonth = Table.AddColumn(PbtLines, "MonthEnd", each Date.EndOfMonth([Transaction Date]), type date),
+		    WithAmount = Table.AddColumn(WithMonth, "Amount", each [Credit] - [Debit], type number),
+		    Monthly = Table.Group(WithAmount, {"MonthEnd"}, {{"ProfitBeforeTax", each Number.Round(List.Sum([Amount]), 2), type number}}),
+		
+		    // 5. Rate in force at month end, and the tax (a loss month gives a credit)
+		    WithRate = Table.AddColumn(Monthly, "Rate", (m) => List.Last(Table.SelectRows(Tax_Rates, (r) => r[StartDate] <= m[MonthEnd])[Rate], 0), type number),
+		    WithTax = Table.AddColumn(WithRate, "Tax", each Number.Round([ProfitBeforeTax] * [Rate], 2), type number),
+		
+		    // 6. Months with nothing to tax (rounding noise) are dropped
+		    NonZero = Table.SelectRows(WithTax, each [Tax] <> 0),
+		    Sorted = Table.Sort(NonZero, {{"MonthEnd", Order.Ascending}})
+		in
+		    Sorted
+	lineageTag: 2b7a1f0b-8a58-4d2c-8ed1-0729f90f4e01
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Journals_TaxCharge =
+		let
+		    // The tax account is the one in category 16 of chart 1 (account 623)
+		    TaxAccountID = Table.SelectRows(sage_category, each [CHART] = 1 and [CATEGORY] = 16){0}[LOW],
+		
+		    Source = Tax_Monthly,
+		    // New IDs well above the source IDs (source max JournalEntryID 205,110 and TransID 5,565,342)
+		    EntryID = Table.AddColumn(Source, "JournalEntryID", each 9000000 + Date.Year([MonthEnd]) * 100 + Date.Month([MonthEnd]), Int64.Type),
+		    TransID = Table.AddColumn(EntryID, "JournalEntryTransID", each 90000000 + Date.Year([MonthEnd]) * 100 + Date.Month([MonthEnd]), Int64.Type),
+		    Account = Table.AddColumn(TransID, "AccountID", each TaxAccountID, Int64.Type),
+		    Debit = Table.AddColumn(Account, "Debit", each if [Tax] > 0 then [Tax] else 0, type number),
+		    Credit = Table.AddColumn(Debit, "Credit", each if [Tax] < 0 then -[Tax] else 0, type number),
+		    Dated = Table.RenameColumns(Credit, {{"MonthEnd", "Transaction Date"}}),
+		    Result = Table.SelectColumns(Dated, {"Transaction Date", "JournalEntryTransID", "JournalEntryID", "AccountID", "Debit", "Credit"})
+		in
+		    Result
+	lineageTag: 4f76122c-2df8-4aee-8133-557336bb5f0f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// Folder that contains Accounts.xlsx, ending with a backslash. Change this one value after cloning the repo (Home > Transform data > Edit parameters).
+expression DataFolder = "C:\github\case-studies\income-statement-trading-company\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c2bc8b9c-d814-44c7-b8e4-ad5ba40b9fba
+

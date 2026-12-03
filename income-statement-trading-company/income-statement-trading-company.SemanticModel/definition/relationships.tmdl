@@ -1,0 +1,30 @@
+relationship Accounts_to_Journals
+	fromColumn: journal_transactions.AccountID
+	toColumn: Accounts.AccountID
+
+relationship Accounts_to_Bridge
+	crossFilteringBehavior: bothDirections
+	fromColumn: BridgeAccounts.AccountID
+	toColumn: Accounts.AccountID
+
+relationship Chart_to_Bridge
+	fromColumn: BridgeAccounts.LineID
+	toColumn: ChartOfAccounts.LineID
+
+relationship Journals_to_Dates
+	fromColumn: journal_transactions.'Transaction Date'
+	toColumn: Dates.Date
+
+relationship DatesSlicers_to_Dates
+	isActive: false
+	fromColumn: DatesSlicers.Date
+	toColumn: Dates.Date
+
+relationship Budget_to_Dates
+	fromColumn: Budget_Facts.Date
+	toColumn: Dates.Date
+
+relationship Budget_to_Accounts
+	fromColumn: Budget_Facts.AccountID
+	toColumn: Accounts.AccountID
+

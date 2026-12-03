@@ -1,0 +1,122 @@
+table journal_transactions
+	lineageTag: d9fe2871-0fbf-4176-b937-12cb3b89b848
+
+	column 'Transaction Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 233a883f-2034-495f-adfd-c8890d763b97
+		summarizeBy: none
+		sourceColumn: Transaction Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column JournalEntryTransID
+		dataType: int64
+		formatString: 0
+		lineageTag: 97ab143a-4c75-4ab9-a05f-317e9537f3b0
+		summarizeBy: count
+		sourceColumn: JournalEntryTransID
+
+		annotation SummarizationSetBy = Automatic
+
+	column JournalEntryID
+		dataType: int64
+		formatString: 0
+		lineageTag: 809b610b-fc04-4180-8d0f-a80472684be5
+		summarizeBy: count
+		sourceColumn: JournalEntryID
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountID
+		dataType: int64
+		formatString: 0
+		lineageTag: a630f97d-e988-4ce8-b6df-015ed07c4e9e
+		summarizeBy: none
+		sourceColumn: AccountID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Debit
+		dataType: double
+		lineageTag: cdfd9e7c-740a-4aad-8fd4-2e5b6e7914e4
+		summarizeBy: sum
+		sourceColumn: Debit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Credit
+		dataType: double
+		lineageTag: d9576cc5-f09a-493f-9745-d6ade50783a3
+		summarizeBy: sum
+		sourceColumn: Credit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Signed amount, credit minus debit. Revenue is positive, costs are negative, so subtotals simply add.
+	column Amount = journal_transactions[Credit] - journal_transactions[Debit]
+		dataType: double
+		formatString: #,0.00;-#,0.00;-
+		lineageTag: 7d99e228-46f4-473d-9aea-fb919f7a1471
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Total debit of the whole journal entry this line belongs to.
+	column EntryDebit = CALCULATE ( SUM ( journal_transactions[Debit] ), ALLEXCEPT ( journal_transactions, journal_transactions[JournalEntryID] ) )
+		dataType: double
+		formatString: #,0
+		lineageTag: cce4025e-3d81-4413-ad8c-500857674650
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Year start = the single large journal entry dated 1 January each year (debits of 1m or more). Everything else is Normal. The Year start switch controls whether these are included.
+	column JournalType =
+			IF (
+			    MONTH ( journal_transactions[Transaction Date] ) = 1
+			        && DAY ( journal_transactions[Transaction Date] ) = 1
+			        && journal_transactions[EntryDebit] >= 1000000,
+			    "Year start",
+			    "Normal"
+			)
+		dataType: string
+		lineageTag: 21957198-b807-4f73-b884-51dfa2392997
+		summarizeBy: none
+
+	/// Splits the tax account (category 16, account 623) into the original postings from the source (which add up to minus profit before tax each month) and the accrual lines appended in Power Query (JournalEntryID 9,000,000 and above). Every other account is 'Other'. The Tax switch decides which of the two tax types is excluded.
+	column TaxLine =
+			VAR TaxAccount =
+			    LOOKUPVALUE ( sage_category[LOW], sage_category[CHART], 1, sage_category[CATEGORY], 16 )
+			RETURN
+			    IF (
+			        journal_transactions[AccountID] <> TaxAccount,
+			        "Other",
+			        IF ( journal_transactions[JournalEntryID] >= 9000000, "Tax accrual", "Original tax" )
+			    )
+		dataType: string
+		lineageTag: 6265349f-fbec-4f6d-bb06-d232b254cc24
+		summarizeBy: none
+
+	partition journal_transactions = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "Accounts.xlsx"), null, true),
+				    journal_transactions_Table = Source{[Item="journal_transactions",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(journal_transactions_Table,{{"Transaction Date", type date}, {"JournalEntryTransID", Int64.Type}, {"JournalEntryID", Int64.Type}, {"AccountID", Int64.Type}, {"Debit", type number}, {"Credit", type number}, {"Transaction Date2", type date}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Transaction Date", "JournalEntryTransID", "JournalEntryID", "AccountID", "Debit", "Credit"}),
+				    #"Appended Query" = Table.Combine({#"Removed Other Columns", Journals_TaxCharge})
+				in
+				    #"Appended Query"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

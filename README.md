@@ -5,6 +5,7 @@ A growing collection of small data and analytics projects, mostly built with Pow
 | Project | What it is | Tools |
 |---------|------------|-------|
 | [Bristol Quality of Life](bristol-quality-of-life/) | Interactive ward map and ranked table for Bristol City Council's Quality of Life survey. Pick any of 294 questions. | Power BI (PBIP/PBIR), DAX, Deneb (Vega-Lite) |
+| [Income Statement - Trading Company](income-statement-trading-company/) | Income statement (P&L) for a fictitious trading company from raw journals: variance waterfall, monthly chart, Sankey and budget vs actual matrix. Tests how well a method carries over to an unfamiliar chart of accounts. | Power BI (PBIP/PBIR), DAX, Power Query, Deneb (Vega, Vega-Lite), SVG |
 
 ![Bristol Quality of Life](bristol-quality-of-life/docs/images/page6_overview.png)
 
