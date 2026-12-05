@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
-annotation PBI_QueryOrder = ["journal_transactions","sage_category","sage_goup","RefreshDate","YearEndMonth","YearsForward","YearsBack","FiscalYear","MinDate","MaxDate","Date_OpeningBalance","Dates","DatesSlicers","Journals_Source","Tax_Rates","Tax_Monthly","Journals_TaxCharge"]
+annotation PBI_QueryOrder = ["journal_transactions","sage_category","sage_goup","RefreshDate","YearEndMonth","YearsForward","YearsBack","FiscalYear","MinDate","MaxDate","Date_OpeningBalance","Dates","DatesSlicers","Journals_Source","Tax_Rates","Tax_Monthly","Journals_TaxCharge","DataFolder"]
 
 ref table journal_transactions
 ref table sage_category

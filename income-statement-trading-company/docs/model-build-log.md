@@ -721,3 +721,56 @@ The M text is in `docs\tax-queries-to-paste.txt`.
 - **Sankey heading:** the sankey page has no heading showing the current selection (year and period), unlike the other three pages. Add a heading card like `BvA_Title` / `WF_Title` (a new `Sankey_Title` measure).
 - **Page navigation:** look at navigation between the tabs together (for example buttons or a navigator), for a later session.
 - Service company income statement: separate project, own folder in the repo.
+
+### 22.5 Committed and pushed to GitHub (3 Dec 2026, 18:32)
+- Project copied into `C:\github\case-studies\income-statement-trading-company` (OneDrive stays the master copy). Left out: the `backup-*` folders, local `.pbi` cache and settings, and the old sankey reference and screenshot PNGs. In the repo copy only, `DataFolder` points at the repo path.
+- Gotcha: some OneDrive files were online-only and could not be read from the shell ("Invalid argument"); they were staged through the device tool instead. Git also leaves `.lock` files in `.git` on this setup, so they were removed after the commit.
+- Commit `223a6d6` (author set to match earlier commits), pushed with `git push origin main` (5866b27..223a6d6).
+- Updating the repo later: change the master in OneDrive, add a log note, copy the changed files across (keep the repo's `DataFolder` value), commit, push.
+
+### 22.6 Root README preview and where we stopped (3 Dec 2026, 18:46)
+- The repo's root README showed only a Bristol Quality of Life image. Replaced with a side-by-side preview of both projects (commit `31a41eb`, pushed). Nothing was loose in the repo: the image already lived in `bristol-quality-of-life/docs/images`; only the root README embedded it.
+- Open items: (1) clean-up pass on this trading company project; (2) new project, Income Statement - Service Company, in its own folder; (3) sankey selection heading; (4) page navigation; (5) load into Fabric and check the Fabric trial (ends about 31 Dec, reminder set for 23 Dec) and whether rayfin-todo / income-statement-app need Rayfin functions or file storage, which Pro cannot run.
+
+## 23. Slow open, two-tier red/green and sankey heading (5 Dec 2026)
+
+### 23.1 Slow refresh and banners when opening the file
+**Symptoms (Craig):** on open, banners "One or more calculated objects need to be manually refreshed" and "Some of the tables have incomplete or no data"; "Refresh now" takes a very long time; afterwards "There are pending changes in your queries" and Apply changes.
+
+**Findings (measured through the Power BI Modeling MCP):**
+- Refreshing only `journal_transactions` (Power Query, 354,602 rows from the 15 MB Accounts.xlsx) took about 4 to 7 seconds. A Full refresh of the whole model ran past 140 seconds, so the time was not in the Excel load.
+- Cause: calculated column `journal_transactions[EntryDebit] = CALCULATE ( SUM ( Debit ), ALLEXCEPT ( journal_transactions, JournalEntryID ) )` is evaluated once per line (354,602 times). Timing 2,000 lines took 0.3 s, so about 1 minute for the table, on top of everything that depends on it (`JournalType`, `Budget_Facts`, ...). Only 844 lines are dated 1 January and only those need it (JournalType uses it only for 1 January).
+- **Fix 1:** `EntryDebit` now evaluates only for 1 January lines (`IF ( MONTH ( date ) = 1 && DAY ( date ) = 1, CALCULATE ( ... ) )`), blank elsewhere. A Calculate refresh of the whole model then took about 5 seconds. Checks identical before and after: 354,602 rows, 514 Year start lines in 5 entries, FY2023 actual 134,957.98 and budget 43,414.39. Lesson: a row-by-row CALCULATE over the whole table is the classic slow calculated column; restrict it to the rows that need it, or compute it in Power Query.
+- **Fix 2:** `Tax_Monthly` now starts with `Src = Table.Buffer ( Journals_Source )` and uses it in all steps, instead of re-reading Journals_Source (the Excel file) for each of its three branches. Result identical (61 accrual lines, same debit and credit totals, same FY2023 figures).
+- **Fix 3 (parameter metadata):** the `DataFolder` parameter was created through the modelling connection and lacked the annotations Desktop writes for a parameter (`PBI_ResultType = Text`, `PBI_NavigationStepName = Navigation`). Added them. This breaks our own rule from section 4 (queries created outside Desktop's Power Query editor look unknown to Desktop, hence "pending changes"); if the banner persists, open Transform data once and let Desktop rewrite the parameter.
+- **Possible contributor (confirmed in 23.5):** the model files in the OneDrive folder all carried the same modified time (4 Dec 00:13) while `.pbi/cache.abf` was older (3 Dec 17:55). OneDrive touching the files, or the cache being older than the definition, makes Desktop discard the cached data on open ("incomplete or no data"). Test: refresh, save, close and reopen without changing anything; if the banners return, it is the sync/cache and not the model.
+
+### 23.2 Red and green: two tiers (decision by Craig, "two tiers, tweak after seeing it")
+- Before: three pairs. Solid #16A34A / #DC2626 (bars, waterfall); light #86EFAC / #FF8F8F (numbers, lollipops on budget_vs_actual); theme #5BD667 / #FF6B76 (sankey bands and nodes, built-in triangle icons on monthly_chart).
+- Rule now: **solid areas** = #16A34A / #DC2626 (bars, bridge, sankey bands and nodes). **Thin marks and text** = #86EFAC / #FF8F8F (numbers, lollipops, triangles).
+- Changes: sankey spec signals `green`/`red` changed from #5BD667/#FF6B76 to #16A34A/#DC2626; income_statement (waterfall) Deneb marks 10, 13, 14, 15 (the ▲▼ markers and the lollipop stick, circle and arrows) now use `goodText`/`badText` instead of `good`/`bad`; custom theme SoftDark.json `good`/`bad` changed to #86EFAC/#FF8F8F so the matrix triangle icons follow the number colour. `docs/income-waterfall-build.py` and `docs/income-waterfall-vega-spec.json` updated to match. Backup: `docs/backup-2026-12-05-colours-report`.
+- budget_vs_actual lollipop and the 12 month numbers were already on the light pair, so unchanged.
+
+### 23.3 Sankey heading
+- New measure `Sankey_Title` (folder Sankey) with the same logic and padding as BvA_Title: "Income Statement Flow 2023 - Full year / Mar / YTD to Mar / Mar to May". Tested: Full year, month, YTD.
+- sankey page: title textbox narrowed to w345 (same as the other pages), new card `sankey_heading` (Calibri 26, #D0D0D0, x410 y2 w470 h76, no title/background/border).
+
+### 23.4 Two copies of the project: which one Desktop had open (5 Dec 2026)
+- My colour and heading edits were written to the OneDrive folder, but Craig's Desktop had the git copy (`C:\github\case-studies\income-statement-trading-company`) open, so he saw none of them and no banner. The model fixes had been made live in that open session and saved into the git copy, so neither copy had everything.
+- Resolution: the **git copy is now the working copy** (it is the one linked to GitHub and the one Desktop opens). The five report edits (sankey and waterfall Deneb files, theme, sankey title, new sankey heading) were copied into it, `DataFolder` was set back to the repo path (Desktop had saved the OneDrive path), and the copied files were converted to Windows line endings so git shows only the real changes. OneDrive is refreshed from the git copy afterwards. Lesson: before editing report files, check which folder Desktop has open (the window title does not say; look at where `.pbi/cache.abf` is being updated).
+
+### 23.5 Result of the slow-open fix and what the banners really were
+- First open of the git copy after my file edits: both banners and a full slow load. Reason: I changed `expressions.tmdl` (DataFolder) at 19:23, after the cache was written at 19:10, so Desktop discarded the cached data ("incomplete or no data") and reloaded everything from Excel.
+- Craig then refreshed, saved, closed and reopened with no changes: **quick open, no banners, no "pending changes"**. So the slow open was the per-row EntryDebit column (fix 1) plus the stale cache, not the model definition itself.
+- If it comes back: (1) any edit to model files outside Desktop makes the cache stale, so after such an edit open, refresh, save, close and reopen once; (2) `.pbi/cache.abf` is in `.gitignore`, so the first open after a clone always loads from Excel (about 10 to 15 seconds now, not minutes); (3) if it is slow even with a good cache, re-check for row-by-row CALCULATE columns on `journal_transactions`.
+- Desktop also renumbered `tabOrder` on six visuals when it saved (my new heading cards share tab order 1000 with an existing visual). Harmless.
+
+### 23.6 Lollipops now solid red and green (Craig, 5 Dec 2026)
+- Craig asked for the budget_vs_actual lollipops to use the same red and green as the sankey and income statement. `PL_Variance_Lollipop` now uses rgb(22,163,74) and rgb(220,38,38) (#16A34A / #DC2626) instead of the light pair. Stem and dot sizes unchanged. This supersedes the last line of 23.2: the budget_vs_actual lollipops are now on the solid tier.
+- Still on the light tier: numbers, the matrix triangles, and the lollipop stick and arrows inside the income_statement Deneb waterfall. These now differ from the budget_vs_actual lollipops, so Craig may want a further tweak.
+
+### 23.7 Sankey heading alignment (legacy card, centred text)
+- Same issue as on budget_vs_actual (section 21.4): the legacy card can only centre text, so the text start depends on box width and text length. The trailing non-breaking-space padding in `Sankey_Title` keeps the left edge roughly constant as the period text changes.
+- The sankey prefix ("Income Statement Flow ") is longer than the budget one, and the box was 470 wide, so the text started about 17 px too far right. Centred text moves by half of any width change, so the box width was reduced from 470 to 436 (2 x 17 = 34). Checked by eye in Desktop; looks aligned with budget_vs_actual.
+- Rule of thumb: text too far right by n px, make the box n x 2 narrower; too far left, make it n x 2 wider. Re-check with a short period (Dec) and a long one (12 months).
+

@@ -34,9 +34,9 @@
     "#6C8BE8"
   ],
   "tableAccent": "#4DA6FF",
-  "good": "#5BD667",
+  "good": "#86EFAC",
   "neutral": "#E6C84F",
-  "bad": "#FF6B76",
+  "bad": "#FF8F8F",
   "maximum": "#153B52",
   "minimum": "#543024",
   "null": "#FF8A5C",

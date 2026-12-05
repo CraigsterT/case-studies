@@ -341,7 +341,7 @@ table _Measures
 		displayFolder: Waterfall
 		lineageTag: 205e0e42-241c-4879-b2c7-668e6b25707b
 
-	/// SVG lollipop for variance % to budget (matrix image column). Zero line in the middle, stem and dot to the variance % capped at plus or minus 100%. Light green when favourable, light red when adverse. Built on PL_Variance_pct_Fav so the group-total line rule is the same as the icon and colour measures.
+	/// SVG lollipop for variance % to budget (matrix image column). Zero line in the middle, stem and dot to the variance % capped at plus or minus 100%. Solid green #16A34A when favourable, solid red #DC2626 when adverse (same as the sankey and income statement bars). Built on PL_Variance_pct_Fav so the group-total line rule is the same as the icon and colour measures.
 	measure PL_Variance_Lollipop =
 			VAR P = [PL_Variance_pct_Fav]
 			RETURN
@@ -349,7 +349,7 @@ table _Measures
 			        NOT ISBLANK ( P ),
 			        VAR C = MAX ( -1, MIN ( 1, P ) )
 			        VAR X = ROUND ( 200 + C * 180, 0 )
-			        VAR Col = IF ( P >= 0, "rgb(134,239,172)", "rgb(255,143,143)" )
+			        VAR Col = IF ( P >= 0, "rgb(22,163,74)", "rgb(220,38,38)" )
 			        RETURN
 			            "data:image/svg+xml;utf8,"
 			                & "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='24' viewBox='0 0 400 24'>"
@@ -377,6 +377,21 @@ table _Measures
 			RETURN "Budget vs Actual " & COALESCE ( FORMAT ( Y, "0" ), "(select a year)" ) & " - " & PeriodText & Pad
 		displayFolder: Budget
 		lineageTag: 42580be8-647f-4adc-aba2-07e90ad913eb
+
+	/// Dynamic heading for the sankey page: the selected fiscal year and what the Period and Month slicers mean (full year, a month or month range, or year to date to a month). Same logic as BvA_Title, padded with trailing non-breaking spaces so the centred card text starts in the same place whatever the selection.
+	measure Sankey_Title =
+			VAR Y = SELECTEDVALUE ( DatesSlicers[FiscalYear] )
+			VAR NM = COUNTROWS ( VALUES ( DatesSlicers[Month] ) )
+			VAR P = SELECTEDVALUE ( Switch_Period[PeriodRef], "month" )
+			VAR MinP = MIN ( DatesSlicers[Period] )
+			VAR MaxP = MAX ( DatesSlicers[Period] )
+			VAR FirstM = LOOKUPVALUE ( DatesSlicers[Month], DatesSlicers[Period], MinP )
+			VAR LastM = LOOKUPVALUE ( DatesSlicers[Month], DatesSlicers[Period], MaxP )
+			VAR PeriodText = SWITCH ( TRUE (), NM >= 12, "Full year", P = "ytd", "YTD to " & LastM, NM = 1, FirstM, FirstM & " to " & LastM )
+			VAR Pad = REPT ( UNICHAR ( 160 ), MAX ( 0, ( 10 - LEN ( PeriodText ) ) * 2 ) )
+			RETURN "Income Statement Flow " & COALESCE ( FORMAT ( Y, "0" ), "(select a year)" ) & " - " & PeriodText & Pad
+		displayFolder: Sankey
+		lineageTag: fde6bf40-4028-4a42-9822-e662c271c0ba
 
 	column Placeholder
 		lineageTag: af7a971d-515d-4959-9ffe-a89f6c4c221e

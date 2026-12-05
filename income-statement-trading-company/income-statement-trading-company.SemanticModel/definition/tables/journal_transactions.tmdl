@@ -68,8 +68,12 @@ table journal_transactions
 
 		annotation SummarizationSetBy = Automatic
 
-	/// Total debit of the whole journal entry this line belongs to.
-	column EntryDebit = CALCULATE ( SUM ( journal_transactions[Debit] ), ALLEXCEPT ( journal_transactions, journal_transactions[JournalEntryID] ) )
+	/// Total debit of the whole journal entry this line belongs to, worked out ONLY for lines dated 1 January (blank for every other line). JournalType only needs it for 1 January, and calculating it for all 354,602 lines made every full refresh take minutes (about 844 lines now instead).
+	column EntryDebit =
+			IF (
+			    MONTH ( journal_transactions[Transaction Date] ) = 1 && DAY ( journal_transactions[Transaction Date] ) = 1,
+			    CALCULATE ( SUM ( journal_transactions[Debit] ), ALLEXCEPT ( journal_transactions, journal_transactions[JournalEntryID] ) )
+			)
 		dataType: double
 		formatString: #,0
 		lineageTag: cce4025e-3d81-4413-ad8c-500857674650

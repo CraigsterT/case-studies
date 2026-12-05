@@ -171,10 +171,13 @@ expression Tax_Rates =
 
 expression Tax_Monthly =
 		let
+		    // Read the journals ONCE and keep them in memory. Without this each step below re-reads the 15 MB Excel file.
+		    Src = Table.Buffer(Journals_Source),
+		
 		    // 1. Which accounts make up Profit Before Tax: the ranges of category 15 in chart 1 (sage_category)
 		    PbtRanges = Table.SelectRows(sage_category, each [CHART] = 1 and [CATEGORY] = 15),
 		    PbtRangeList = List.Buffer(List.Zip({PbtRanges[LOW], PbtRanges[HIGH]})),
-		    AllAccounts = Table.Distinct(Table.SelectColumns(Journals_Source, {"AccountID"})),
+		    AllAccounts = Table.Distinct(Table.SelectColumns(Src, {"AccountID"})),
 		    PbtAccounts = Table.SelectRows(
 		        AllAccounts,
 		        each List.AnyTrue(List.Transform(PbtRangeList, (r) => [AccountID] >= r{0} and [AccountID] <= r{1}))
@@ -182,10 +185,10 @@ expression Tax_Monthly =
 		
 		    // 2. Leave out the Year start entries (same rule as JournalType in the model:
 		    //    dated 1 January with total debits of 1,000,000 or more)
-		    JanFirst = Table.SelectRows(Journals_Source, each Date.Month([Transaction Date]) = 1 and Date.Day([Transaction Date]) = 1),
+		    JanFirst = Table.SelectRows(Src, each Date.Month([Transaction Date]) = 1 and Date.Day([Transaction Date]) = 1),
 		    EntryTotals = Table.Group(JanFirst, {"JournalEntryID"}, {{"EntryDebit", each List.Sum([Debit]), type number}}),
 		    YearStartIDs = List.Buffer(Table.SelectRows(EntryTotals, each [EntryDebit] >= 1000000)[JournalEntryID]),
-		    NotYearStart = Table.SelectRows(Journals_Source, each not List.Contains(YearStartIDs, [JournalEntryID])),
+		    NotYearStart = Table.SelectRows(Src, each not List.Contains(YearStartIDs, [JournalEntryID])),
 		
 		    // 3. Keep only the Profit Before Tax lines (inner join on account)
 		    Joined = Table.NestedJoin(NotYearStart, {"AccountID"}, PbtAccounts, {"AccountID"}, "P", JoinKind.Inner),
@@ -236,4 +239,8 @@ expression Journals_TaxCharge =
 /// Folder that contains Accounts.xlsx, ending with a backslash. Change this one value after cloning the repo (Home > Transform data > Edit parameters).
 expression DataFolder = "C:\github\case-studies\income-statement-trading-company\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: c2bc8b9c-d814-44c7-b8e4-ad5ba40b9fba
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
 

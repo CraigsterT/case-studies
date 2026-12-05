@@ -29,6 +29,7 @@ Each 1 January holds one very large journal that reverses the previous year's P&
 ## 4. DAX or M
 
 Calculated columns in DAX (such as the year-start flag) are invisible to Power Query. A table built in M from the journals cannot use them without rebuilding them in M. That is the real cost of mixing the two. See `dax-tables-vs-mcode.md` in the full docs.
+- A calculated column that does a row-by-row `CALCULATE ( SUM ( ... ), ALLEXCEPT ( ... ) )` over a large table (here 354,602 rows) made every refresh take minutes. Restrict it to the rows that need it (here the 844 lines dated 1 January) or compute it in Power Query. See model-build-log 23.1.
 
 ## 5. Deneb (Vega and Vega-Lite) lessons
 
@@ -45,6 +46,7 @@ Calculated columns in DAX (such as the year-start flag) are invisible to Power Q
 - **Blank column header:** an empty or whitespace-only display name falls back to the field name. Use a non-whitespace blank such as the Braille blank U+2800.
 - **Dynamic heading next to a fixed title:** a legacy card always centres text and has no alignment option. Pad the measure with trailing non-breaking spaces so the heading is the same width whatever the selection.
 - Keep numbers as well as pictures. People like the visual to guide the eye but still want the exact figures.
+- Legacy card headings only centre text, so alignment depends on box width and text length: if the text starts n px too far right, make the box 2n px narrower. See model-build-log 23.7.
 
 ## 7. Working with Claude and the Power BI Modeling MCP
 
@@ -53,6 +55,7 @@ Calculated columns in DAX (such as the year-start flag) are invisible to Power Q
 - Queries must be created in Desktop's Power Query editor; queries added through the connection are not known to Desktop and can disappear on Apply.
 - Take a backup folder before each batch of file edits and check a marker in the file afterwards. A stale copy under a reused file name cost one round of confusion.
 - Replace hard-coded file paths with a parameter before sharing a project (here `DataFolder`), and verify with before and after totals.
+- PBIP opening tips: Desktop only trusts `.pbi/cache.abf` if the model files have not changed since it was written. Editing model files outside Desktop (or a git checkout) makes it discard the data and show "incomplete or no data" banners; open, refresh, save, close and reopen once. Check which copy of the project Desktop has open before editing files by hand. See model-build-log 23.4 and 23.5.
 
 ## 8. Things deliberately left as they are
 
