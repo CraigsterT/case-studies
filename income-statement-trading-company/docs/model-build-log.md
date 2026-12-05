@@ -774,3 +774,20 @@ The M text is in `docs\tax-queries-to-paste.txt`.
 - The sankey prefix ("Income Statement Flow ") is longer than the budget one, and the box was 470 wide, so the text started about 17 px too far right. Centred text moves by half of any width change, so the box width was reduced from 470 to 436 (2 x 17 = 34). Checked by eye in Desktop; looks aligned with budget_vs_actual.
 - Rule of thumb: text too far right by n px, make the box n x 2 narrower; too far left, make it n x 2 wider. Re-check with a short period (Dec) and a long one (12 months).
 
+## 24. Open items and backlog (5 Dec 2026, 20:04) - so nothing slips
+Agreed with Craig. Done items are in sections 22 and 23; these are still open.
+
+**This project (trading company)**
+- Sankey heading: done (23.3, 23.7).
+- Colour tweaks: Craig said he may want more than one pass after seeing the two tiers. Known inconsistency: budget_vs_actual lollipops are solid, the lollipop marks inside the income_statement waterfall are on the light tier (23.6). Decide and align.
+- Clean-up pass on the whole project (naming, leftover test measures and bookmarks, docs tidy). Not started.
+- Page navigation (buttons or navigator between the four tabs): to look at together. Not started.
+- Slow open: fixed and explained in 23.1 and 23.5; re-check after any large model change.
+- OneDrive `_to_delete` folder: created by a copy mishap on 5 Dec (23.4); Craig to delete it.
+- Load into Fabric (the Fabric trial ends around 31 Dec; reminder set for 23 Dec). Not started.
+
+**Next projects, in order**
+1. "Performance Report - Insurance" into the repo (quick fixes to reporting errors, key learnings from the card visuals, keep the light theme, decide smart narrative versus correcting the executive summary text, and check the Bristol Insurance branding and that no client data is included). Craig is doing this next, 5 Dec evening.
+2. "Income Statement - Service Company": fresh project in its own folder `income-statement-service-company`, started 6 Dec. Reuse the lessons in `key-learnings.md`, especially the cache and slow-column points (23.1, 23.5).
+3. Check whether the rayfin-todo and income-statement-app projects use Rayfin functions or file storage (Pro cannot run those).
+
