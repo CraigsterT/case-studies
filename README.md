@@ -18,10 +18,12 @@ A growing collection of small data and analytics projects, mostly built with Pow
     <td align="center"><sub>Income Statement - Trading Company: annual variance waterfall</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><a href="insurance-performance-report/"><img src="insurance-performance-report/docs/images/01-regional-kpis.png" width="50%" alt="Insurance Performance Report: regional KPI cards"></a></td>
+    <td width="50%"><a href="insurance-performance-report/"><img src="insurance-performance-report/docs/images/01-regional-kpis.png" alt="Insurance Performance Report: regional KPI cards"></a></td>
+    <td width="50%"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>Insurance Performance Report: regional KPI cards</sub></td>
+    <td align="center"><sub>Insurance Performance Report: regional KPI cards</sub></td>
+    <td></td>
   </tr>
 </table>
 
