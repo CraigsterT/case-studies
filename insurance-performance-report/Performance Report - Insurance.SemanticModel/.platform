@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Performance Report - Insurance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2cded131-d794-465d-bf9e-f576be2856b5"
+  }
+}

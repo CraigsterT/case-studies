@@ -1,0 +1,69 @@
+table Profitability
+	lineageTag: 3b741aa7-eabc-4c7b-8c70-9223deec7ade
+
+	measure Premium = ```
+			SUM(Claims[Premium Amount])
+			
+			```
+		formatString: #,#
+		lineageTag: 8c372a8c-6ac4-4b48-8d74-aaed38bd6eef
+
+	measure 'Net Amount' = ```
+			SUM(Claims[Net Amount])
+			
+			```
+		formatString: #,#
+		lineageTag: f5d59698-6c76-497c-a512-50ea3496fbe2
+
+	measure Profitability = ```
+			[Premium] - [Net Amount]
+			
+			```
+		formatString: #,#
+		lineageTag: 1ceef76c-2943-42af-b74e-e413c28f5c9c
+
+	measure 'Profitbaility Ratio' = ```
+			VAR PremiumAmount = [Premium]
+			VAR NetAmount = [Net Amount]
+			VAR Result =
+			    DIVIDE(PremiumAmount - NetAmount, PremiumAmount)
+			RETURN
+			    Result
+			    
+			
+			```
+		lineageTag: 122f6e20-86b6-4043-b1b7-f05725af4977
+
+	measure 'Adj Costs' = ```
+			VAR TotalCosts = [Costs]
+			VAR NetAmount = [Net Amount]
+			VAR Result =
+			    TotalCosts - NetAmount
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: e37558ae-4884-46c5-9895-19c781aea98b
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 6fa8d146-5a42-4ce5-a9b7-c0fd098834e4
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Profitability = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

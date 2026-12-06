@@ -1,0 +1,37 @@
+table 'Business Partner'
+	lineageTag: 3388eae5-57a3-4879-96cd-c88c471e8f6f
+
+	column 'Business Partner'
+		dataType: string
+		lineageTag: 5a1d9d7a-1fe5-49aa-a102-d248d19d231c
+		summarizeBy: none
+		sourceColumn: Business Partner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Business_Partner_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 6355f3ed-7c80-423d-94d1-5eba726b09d7
+		summarizeBy: none
+		sourceColumn: Business_Partner_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Business Partner' = m
+		mode: import
+		source =
+				let
+				    Source = Sample_Data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Business Partner"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Other Columns",{{"Business Partner", Order.Ascending}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Sorted Rows"),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "Business_Partner_ID"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

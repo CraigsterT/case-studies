@@ -1,0 +1,153 @@
+table 'Conditional Formatting'
+	lineageTag: da996626-c68f-4b33-b484-c6f3f23618fb
+
+	measure cfClaims = ```
+			VAR CurrentClaims = [Claims]
+			VAR PriorYearClaims =
+			    CALCULATE(
+			        [Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        ISBLANK( PriorYearClaims ), "#F9F7F2",
+			        IF(
+			            PriorYearClaims > CurrentClaims,
+			            "#2B8C45",
+			            IF(
+			                PriorYearClaims = CurrentClaims,
+			                "#E0974D", "#C14040"
+			            )
+			        )
+			    )
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: 83766777-82f9-4c69-8f58-2ef6c958b2fc
+
+	measure cfCost = ```
+			VAR CurrentCost = [Avg Cost]
+			VAR PriorYearCost = 
+			    CALCULATE(
+			        [Avg Cost],
+			        DATEADD(
+			            'Date'[Date],
+			            -1, YEAR    
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        ISBLANK(PriorYearCost), "#F9F7F2",
+			        IF(
+			            CurrentCost > PriorYearCost,
+			            "#C14040", "#2B8C45"
+			        )
+			    )
+			RETURN
+			    Result
+			    
+			
+			```
+		lineageTag: 735d9176-c41e-4cf4-ae53-6d579f22eeef
+
+	measure cfDays = ```
+			VAR CurrentDays = [Days]
+			VAR PriorYearDays = 
+			    CALCULATE(
+			        [Days],
+			        DATEADD(
+			            'Date'[Date],
+			            -1 , YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        ISBLANK( PriorYearDays ), "#F9F7F2",
+			        IF(
+			            CurrentDays > PriorYearDays,
+			            "#C14040", "#2B8C45"
+			        )
+			    )
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: dc5677ba-65da-4727-8c92-138b06c887d4
+
+	measure cfOpen = ```
+			VAR CurrentOpen = [Open Claims]
+			VAR PriorYearOpen =
+			    CALCULATE(
+			        [Open Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        ISBLANK( PriorYearOpen ), "#F9F7F2",
+			        IF(
+			            CurrentOpen > PriorYearOpen,
+			            "#C14040", "#2B8C45"
+			        )
+			    )
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: de7d4e72-0b81-4ec8-b162-7416fe34888c
+
+	measure cfDeclined = ```
+			VAR CurrentDeclined = [Declined Claims]
+			VAR PriorYearDeclined =
+			    CALCULATE(
+			        [Declined Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        ISBLANK(PriorYearDeclined), "#F9F7F2",
+			        IF(
+			            CurrentDeclined > PriorYearDeclined,
+			            "#C14040", "#2B8C45"
+			        )
+			    )
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: d50dcc04-ca7e-4701-b9b7-d8c20d79c39f
+
+	measure cfPY = "py"
+		lineageTag: c7650480-a25b-40b9-9e96-7be50b6e60a5
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 31278d99-5ac0-4870-8708-a5b8002777ec
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Conditional Formatting' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

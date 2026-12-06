@@ -1,0 +1,121 @@
+table 'Ribbon Tooltip'
+	lineageTag: b6fd4ebe-21b8-4987-b278-b4462e32d4fb
+
+	measure cfTitle =
+			VAR cfProductType = SELECTEDVALUE(Claims[Product Type])
+			VAR cfYear = RIGHT(SELECTEDVALUE('Date'[Year]), 2)
+			VAR Result =
+			    cfProductType &" "&"'"& cfYear
+			RETURN
+			    Result
+		lineageTag: b0459d70-c35c-4691-9ca6-5fc5600668bb
+
+	measure cfProduct = ```
+			VAR cfProductType = 
+			    SELECTEDVALUE(Product[Product_Type_ID])
+			VAR Result =
+			    SWITCH(
+			        cfProductType,
+			        1, "#426871",
+			        2, "#D2B04C",
+			        3, "#A3623A",
+			        4, "#C25A3D"
+			    )
+			RETURN
+			    Result
+			    
+			    
+			```
+		lineageTag: c65d2e83-ce58-43e4-ac4e-4a04c984904b
+
+	measure KPI_Claims = ```
+			VAR CurrentYear = [Claims]
+			VAR PriorYear =
+			    CALCULATE(
+			        [Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			     IF(CurrentYear > PriorYear, 1, 0)
+			RETURN
+			    Result 
+			    
+			```
+		lineageTag: 218ea34c-92e3-4ad1-a9b0-58d370669743
+
+	measure KPI_Premium = ```
+			VAR CurrentYear = [Premium]
+			VAR PriorYear =
+			    CALCULATE(
+			        [Premium],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF( CurrentYear > PriorYear, 1, 0 )
+			RETURN
+			    Result 
+			    
+			```
+		lineageTag: 6d406660-0d5e-4f88-9a8c-42f7318e8936
+
+	measure KPI_Costs = ```
+			VAR CurrentYear = [Costs]
+			VAR PriorYear =
+			    CALCULATE(
+			        [Costs],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(CurrentYear > PriorYear, 1, 0)
+			RETURN
+			    Result 
+			    
+			```
+		lineageTag: 79d85432-9ff5-4bd6-a2eb-3b61acf891f3
+
+	measure KPI_Profit = ```
+			VAR CurrentYear = [Profitability]
+			VAR PriorYear =
+			    CALCULATE(
+			        [Profitability],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF( CurrentYear > PriorYear, 1, 0 )
+			RETURN
+			    Result 
+			    
+			```
+		lineageTag: e1f43890-e06c-4d0a-8944-832d6eec008c
+
+	column Column1
+		dataType: string
+		lineageTag: 9d394edd-fbb9-42cf-8899-e64afa1be56d
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ribbon Tooltip' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

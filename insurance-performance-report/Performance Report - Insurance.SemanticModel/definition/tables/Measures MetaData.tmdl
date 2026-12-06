@@ -1,0 +1,107 @@
+table 'Measures MetaData'
+	isHidden
+	lineageTag: 6c3794a8-5d27-48b9-b1b0-f20dbea086ec
+
+	column ID
+		isHidden
+		lineageTag: 07feb3fa-ad7f-458e-99b1-715c29610d02
+		isNameInferred
+		sourceColumn: [ID]
+
+	column Name
+		isHidden
+		lineageTag: e2499975-0a6a-4975-8a00-e91032c18383
+		isNameInferred
+		sourceColumn: [Name]
+
+	column Table
+		isHidden
+		lineageTag: 119b7c44-f15b-4e4b-8489-389c645c798d
+		isNameInferred
+		sourceColumn: [Table]
+
+	column Description
+		isHidden
+		lineageTag: 0db85480-f37a-45a0-be02-567aa4fe887a
+		isNameInferred
+		sourceColumn: [Description]
+
+	column DataType
+		isHidden
+		lineageTag: e77647d5-3050-48a9-bc5a-2d09d858c0c5
+		isNameInferred
+		sourceColumn: [DataType]
+
+	column Expression
+		isHidden
+		lineageTag: d2b7c705-4a4a-4ffc-93db-0f537502268f
+		isNameInferred
+		sourceColumn: [Expression]
+
+	column FormatString
+		isHidden
+		lineageTag: 14879401-2b2a-435a-bd94-0e9c62c07f54
+		isNameInferred
+		sourceColumn: [FormatString]
+
+	column IsHidden
+		isHidden
+		lineageTag: 975e23d0-8fff-4f7a-a04e-bf3818f49c16
+		isNameInferred
+		sourceColumn: [IsHidden]
+
+	column State
+		isHidden
+		lineageTag: deb2901b-10a6-4e7f-8b2d-33156173d616
+		isNameInferred
+		sourceColumn: [State]
+
+	column KPIID
+		isHidden
+		lineageTag: 2fc2a99c-9893-422d-9363-80329cf3af2c
+		isNameInferred
+		sourceColumn: [KPIID]
+
+	column IsSimpleMeasure
+		isHidden
+		lineageTag: 2dae63f4-584a-4111-8ce0-df8078765062
+		isNameInferred
+		sourceColumn: [IsSimpleMeasure]
+
+	column DisplayFolder
+		isHidden
+		lineageTag: 77ab4c43-aabd-49f5-9b3e-4ff64b2dd7c9
+		isNameInferred
+		sourceColumn: [DisplayFolder]
+
+	column DetailRowsDefinition
+		isHidden
+		lineageTag: 7cf4c2c7-33a5-4d03-acc2-fa9326107622
+		isNameInferred
+		sourceColumn: [DetailRowsDefinition]
+
+	column DataCategory
+		isHidden
+		lineageTag: 0b0bf0d7-2567-4be3-b387-e2757b9e5503
+		isNameInferred
+		sourceColumn: [DataCategory]
+
+	column FormatStringDefinition
+		isHidden
+		lineageTag: a4ae4ded-8a80-47c6-9c34-304021705cdb
+		isNameInferred
+		sourceColumn: [FormatStringDefinition]
+
+	column LineageTag
+		isHidden
+		lineageTag: 7f9e8aaf-22c8-40b6-a1f3-4af628729e8f
+		isNameInferred
+		sourceColumn: [LineageTag]
+
+	partition 'Measures MetaData' = calculated
+		mode: import
+		source = ```
+				INFO.VIEW.MEASURES()
+				
+				```
+

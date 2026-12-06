@@ -1,0 +1,91 @@
+table 'Key Metrics'
+	lineageTag: 00ddbbef-2779-4a2b-8a20-06d1cf4a8497
+
+	measure Claims = ```
+			COUNTROWS(Claims)
+			
+			```
+		lineageTag: f7249962-0911-469b-9c03-6dd755eb4906
+
+	measure Costs = ```
+			SUM(Claims[Total Cost to Date])
+			
+			```
+		formatString: #,#
+		lineageTag: a2b6d399-f7ca-4824-a0ca-36313c465b3a
+
+	measure 'Avg Cost' = ```
+			AVERAGEX(Claims, [Costs])
+			
+			```
+		formatString: 0.0
+		lineageTag: 22278669-a9e0-4e47-8c69-b18d6ab72b5a
+
+	measure Days = ```
+			CALCULATE(
+			    AVERAGEX(
+			        Claims,
+			        VAR  RangeOfDates =
+			        DATESBETWEEN(
+			            'Date'[Date],
+			            Claims[Open Date],
+			            Claims[Closure Date]
+			        )
+			        VAR  Result =
+			        CALCULATE(
+			            COUNTROWS( 'Date' ),
+			            RangeOfDates,
+			            NOT WEEKDAY( 'Date'[Date] ) IN { 1, 7 }
+			        )
+			        RETURN
+			        Result
+			    ),
+			    Claim_Status[Claim_Status_ID] = 1
+			)
+			
+			
+			```
+		formatString: 0
+		lineageTag: 1cf9d1c1-d914-4aae-9e2d-d7537a0bf430
+
+	measure 'Open Claims' = ```
+			CALCULATE(
+			    [Claims],
+			    Claim_Status[Claim_Status_ID] = 5
+			)
+			
+			```
+		lineageTag: dad8909a-b6bd-489b-91dd-f437300dbc9b
+
+	measure 'Declined Claims' = ```
+			CALCULATE(
+			    [Claims],
+			    Claim_Status[Claim_Status_ID] = 2 ||
+			    Claim_Status[Claim_Status_ID] = 4
+			)
+			
+			```
+		lineageTag: 7bea1e03-6a22-4dd7-9b4f-dfcfed6002cc
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 262dfd7b-7a59-4486-92ab-b8213bce4d1d
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Metrics' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

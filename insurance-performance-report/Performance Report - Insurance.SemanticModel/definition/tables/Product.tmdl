@@ -1,0 +1,38 @@
+table Product
+	lineageTag: d2e9c3b0-469d-47bb-ba21-bdd8eb55fc7e
+
+	column 'Product Type'
+		dataType: string
+		lineageTag: 2ebb4259-6dc5-424f-9ec6-deac8dca50a8
+		summarizeBy: none
+		sourceColumn: Product Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Type_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: a8f1f8c5-2835-44c9-92bf-558b4af95365
+		summarizeBy: none
+		sourceColumn: Product_Type_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Sample_Data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Product Type"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Other Columns",{{"Product Type", Order.Ascending}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Sorted Rows"),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 1, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "Product_Type_ID"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Product_Type_ID", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

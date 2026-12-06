@@ -1,0 +1,137 @@
+table KPI
+	lineageTag: c62dd9ba-36eb-46b4-897c-d1478fdd1c7b
+
+	measure '△ Cost' = ```
+			VAR CurrentCost = [Avg Cost]
+			VAR PriorYearCost = 
+			    CALCULATE(
+			        [Avg Cost],
+			        DATEADD(
+			            'Date'[Date],
+			            -1, YEAR    
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        NOT ISBLANK(CurrentCost) && NOT ISBLANK(PriorYearCost),
+			        ABS(DIVIDE( CurrentCost - PriorYearCost, PriorYearCost ))
+			    ) 
+			RETURN
+			    Result
+			    
+			
+			```
+		formatString: 0.0%
+		lineageTag: dac4b9f8-4f8a-4281-b478-8204ef160429
+
+	measure '△ Claims' = ```
+			VAR CurrentClaims = [Claims]
+			VAR PriorYearClaims =
+			    CALCULATE(
+			        [Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        NOT ISBLANK(CurrentClaims) && NOT ISBLANK(PriorYearClaims),
+			        ABS( DIVIDE(CurrentClaims - PriorYearClaims, PriorYearClaims))
+			    )
+			RETURN
+			    Result 
+			    
+			```
+		formatString: 0.0%
+		lineageTag: cf73124c-b74c-4ab1-a2ef-2dbb8ed4c26c
+
+	measure '△ Days' = ```
+			VAR CurrentDays = [Days]
+			VAR PriorYearDays = 
+			    CALCULATE(
+			        [Days],
+			        DATEADD(
+			            'Date'[Date],
+			            -1 , YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        NOT ISBLANK(CurrentDays) && NOT ISBLANK(PriorYearDays),
+			        PriorYearDays - CurrentDays
+			    )
+			RETURN
+			    Result
+			    
+			```
+		formatString: 0.0
+		lineageTag: aa9795e8-3e5b-48b6-8ee3-dd565bedbcdd
+
+	measure '△ Rejected' = ```
+			VAR CurrentDeclined = [Declined Claims]
+			VAR PriorYearDeclined =
+			    CALCULATE(
+			        [Declined Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        NOT ISBLANK(CurrentDeclined) && NOT ISBLANK(PriorYearDeclined),
+			        ABS(DIVIDE( CurrentDeclined - PriorYearDeclined, PriorYearDeclined ))
+			    )
+			RETURN
+			    Result
+			    
+			```
+		formatString: 0.0%
+		lineageTag: 608e2599-5b2e-483d-b479-26450e2f95c7
+
+	measure '△ Open' =
+			VAR CurrentOpen = [Open Claims]
+			VAR PriorYearOpen =
+			    CALCULATE(
+			        [Open Claims],
+			        DATEADD(
+			            'Date'[Date],
+			            - 1, YEAR
+			        )
+			    )
+			VAR Result =
+			    IF(
+			        NOT ISBLANK(CurrentOpen) && NOT ISBLANK(PriorYearOpen),
+			        ABS(DIVIDE( CurrentOpen - PriorYearOpen, PriorYearOpen ))
+			    )
+			RETURN
+			    Result
+		formatString: 0.0%
+		lineageTag: 6f7c6b4d-1fdf-4228-80d5-88f0b938e6ad
+
+	measure Dummy = ""
+		lineageTag: 5d2ed8a0-245d-462b-9e2f-8a2814175462
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 6a5b788c-1e33-4e79-b6ba-0a9c2890c9e8
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPI = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

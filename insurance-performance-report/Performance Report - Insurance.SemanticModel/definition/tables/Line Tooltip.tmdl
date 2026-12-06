@@ -1,0 +1,84 @@
+table 'Line Tooltip'
+	lineageTag: 2f1a743d-e34a-42c6-98b5-89e9bcbefea8
+
+	measure cfLineTitle = ```
+			VAR cfMonth = 
+			    LEFT(SELECTEDVALUE('Date'[Month & Year]), 3)
+			VAR cfYear =
+			    RIGHT(SELECTEDVALUE('Date'[Month & Year]), 2)
+			VAR Result =
+			    cfMonth &" "& "'"&cfYear
+			RETURN
+			    Result 
+			    
+			```
+		lineageTag: 3dd1e062-8ef3-4aa8-a0a5-95c01aa35471
+
+	measure '△  (% cm)' = ```
+			VAR Premium = [Premium]
+			VAR Net = [Net Amount]
+			VAR Result =
+			    DIVIDE(Premium - Net, Premium)
+			RETURN
+			    Result
+			    
+			    
+			```
+		formatString: 0.0%
+		lineageTag: cc586cc4-2b76-47fb-be23-a47f7742b2cf
+
+	measure 'Icon Premium' = ```
+			VAR CurrentMonth = [Premium]
+			VAR PriorMonth =
+			    CALCULATE(
+			        [Premium],
+			        DATEADD(
+			            'Date'[Date],
+			            -1, MONTH
+			        )
+			    )
+			VAR Result =
+			    CurrentMonth- PriorMonth
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: 66811a40-73d5-4538-ac90-f6760140b68f
+
+	measure 'Icon Net' = ```
+			VAR CurrentMonth = [Net Amount]
+			VAR PriorMonth =
+			    CALCULATE(
+			        [Net Amount],
+			        DATEADD(
+			            'Date'[Date],
+			            -1, MONTH
+			        )
+			    )
+			VAR Result =
+			    CurrentMonth- PriorMonth
+			RETURN
+			    Result
+			    
+			```
+		lineageTag: c53d8236-9f6b-4c5b-ad21-ed6a5b43d4e3
+
+	column Column1
+		dataType: string
+		lineageTag: f1f2d02b-14a6-4527-be25-d8c5dd4ab3c3
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Line Tooltip' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

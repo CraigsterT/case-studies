@@ -1,0 +1,231 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 294.23710454733123,
+            "y": 207.76240711698404
+          },
+          "nodeIndex": "Claims",
+          "nodeLineageTag": "78b8ec44-66a6-41e4-a75d-b3fd6b6500f8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 62.795630731133883
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "2cc3500b-7088-4e90-ad37-46e18fdf310b",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 294.16734115974378,
+            "y": -10
+          },
+          "nodeIndex": "Origin",
+          "nodeLineageTag": "83d78278-240b-400d-a0bc-dcc0cd99e28b",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 578.43523382514729,
+            "y": 68.230640891642
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "d2e9c3b0-469d-47bb-ba21-bdd8eb55fc7e",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 462.96584003375017
+          },
+          "nodeIndex": "Region",
+          "nodeLineageTag": "26e7c185-b6e2-4d42-a8ef-04f5cfbad8d8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1078.4352338251474,
+            "y": 0
+          },
+          "nodeIndex": "Key Metrics",
+          "nodeLineageTag": "00ddbbef-2779-4a2b-8a20-06d1cf4a8497",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 578.43437299716834,
+            "y": 468.29922666218783
+          },
+          "nodeIndex": "Claim_Status",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1078.4352338251474,
+            "y": 118.19563070729208
+          },
+          "nodeIndex": "KPI",
+          "nodeLineageTag": "c62dd9ba-36eb-46b4-897c-d1478fdd1c7b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1078.6352307733896,
+            "y": 242.19563070729208
+          },
+          "nodeIndex": "Conditional Formatting",
+          "nodeLineageTag": "da996626-c68f-4b33-b484-c6f3f23618fb",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1073.6905567194385,
+            "y": 537.63070184155606
+          },
+          "nodeIndex": "Profitability",
+          "nodeLineageTag": "3b741aa7-eabc-4c7b-8c70-9223deec7ade",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1080.5408128523559,
+            "y": 378.0404858377932
+          },
+          "nodeIndex": "Ribbon Tooltip",
+          "nodeLineageTag": "b6fd4ebe-21b8-4987-b278-b4462e32d4fb",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290.38802313411736,
+            "y": 620.49831164210639
+          },
+          "nodeIndex": "Business Partner",
+          "nodeLineageTag": "3388eae5-57a3-4879-96cd-c88c471e8f6f",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2498.6352307733896,
+            "y": 327.24915582105319
+          },
+          "nodeIndex": "Line Tooltip",
+          "nodeLineageTag": "2f1a743d-e34a-42c6-98b5-89e9bcbefea8",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2782.6352307733896,
+            "y": 229.24915582105319
+          },
+          "nodeIndex": "Measures MetaData",
+          "nodeLineageTag": "6c3794a8-5d27-48b9-b1b0-f20dbea086ec",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 63.287087723233995,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 141.20000076293945,
+            "y": 95
+          },
+          "nodeIndex": "Business Partner",
+          "nodeLineageTag": "3388eae5-57a3-4879-96cd-c88c471e8f6f",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 1",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

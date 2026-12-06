@@ -1,0 +1,24 @@
+relationship AutoDetected_d5949948-12de-475b-8aab-ed87b612e2c6
+	fromColumn: Claims.'Claim Status'
+	toColumn: Claim_Status.'Claim Status'
+
+relationship AutoDetected_e848d43b-f13a-4044-8389-2d61ee8f6528
+	fromColumn: Claims.'Product Type'
+	toColumn: Product.'Product Type'
+
+relationship AutoDetected_d6422908-81a0-4c58-8b41-4449eb44b533
+	fromColumn: Claims.Region
+	toColumn: Region.Region
+
+relationship AutoDetected_7e6fad07-1eba-4839-87ed-9cc40d3545e6
+	fromColumn: Claims.Origin
+	toColumn: Origin.Origin
+
+relationship 6ae44530-87f7-f0e0-3f5f-caf94817b346
+	fromColumn: Claims.'Open Date'
+	toColumn: Date.Date
+
+relationship AutoDetected_30036ee0-4d75-4482-85d2-1723a8f27353
+	fromColumn: Claims.'Business Partner'
+	toColumn: 'Business Partner'.'Business Partner'
+

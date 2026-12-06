@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Sample_Data","Claims","Product","Region","Claim_Status","Handler","Origin","Query1","Date","Key Metrics","KPI","Conditional Formatting","Profitability","Ribbon Tooltip","Business Partner","Line Tooltip","Summary Statistics"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table Claims
+ref table Product
+ref table Region
+ref table Claim_Status
+ref table Origin
+ref table Date
+ref table 'Key Metrics'
+ref table KPI
+ref table 'Conditional Formatting'
+ref table Profitability
+ref table 'Ribbon Tooltip'
+ref table 'Business Partner'
+ref table 'Line Tooltip'
+ref table 'Measures MetaData'
+
+ref cultureInfo en-US
+
