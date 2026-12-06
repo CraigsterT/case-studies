@@ -23,6 +23,8 @@ In December 2026 I reviewed it, fixed the reporting errors I found, and document
 | ![South](docs/images/03-south-regional-trends.png) | ![East](docs/images/02-east-regional-trends.png) |
 | ![Tooltip](docs/images/04-south-claim-status-tooltip.png) | ![North](docs/images/05-north-trend-tooltip.png) |
 
+![Executive summary](docs/images/06-executive-summary.png)
+
 ## Model
 
 941 claims opened between January 2020 and December 2023. A single `Claims` fact table relates to `Date`, `Region`, `Product`, `Claim_Status`, `Origin` and `Business Partner`.
