@@ -1,6 +1,16 @@
-# Case studies
+# Finance, Power BI & Data Analytics Portfolio
 
-A growing collection of small data and analytics projects, mostly built with Power BI, Microsoft Fabric, DAX, SQL and Python. Each project lives in its own folder with its own README, data notes and screenshots.
+I am an AAT- and CIMA-qualified accountant (MAAT, ACMA/CGMA) and an FMI-accredited Advanced Financial Modeller (AFM), with over 20 years of experience in management accounting, financial reporting and business performance analysis.
+
+I also hold Microsoft certifications in Power BI Data Analysis (PL-300) and Fabric Analytics Engineering (DP-600).
+
+This portfolio demonstrates how I combine financial and commercial expertise with modern analytics technologies to deliver meaningful business insights, automate reporting and support decision-making.
+
+**Core technologies:** Power BI, Microsoft Fabric, DAX, Power Query, SQL, Python, Excel, Deneb and Git.
+
+## Project Portfolio
+
+The following case studies showcase my approach to financial reporting, semantic modelling, data visualisation and business performance analysis through a growing collection of data and analytics projects. Each project lives in its own folder with its own README, data notes and screenshots.
 
 | Project | What it is | Tools |
 |---------|------------|-------|
